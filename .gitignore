@@ -41,4 +41,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-/data/
+/data/*
+!/data/DISPENSA DE DISCIPLINA_0.pdf

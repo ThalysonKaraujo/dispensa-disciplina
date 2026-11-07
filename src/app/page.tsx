@@ -2,23 +2,20 @@
 
 import { useEffect, useState } from "react";
 import {
-  BookOpen,
   CheckCircle2,
   XCircle,
   AlertTriangle,
   Sparkles,
   ArrowRight,
-  GraduationCap,
   Save,
   Check,
-  Building2,
-  Clock,
   FileText,
   X,
-  Send,
-  HelpCircle,
-  ExternalLink,
+  RotateCcw,
+  Download,
 } from "lucide-react";
+import { SearchableSelect } from "@/components/SearchableSelect";
+import { InfoTooltip } from "@/components/InfoTooltip";
 
 interface InternalSubject {
   id: number;
@@ -53,6 +50,8 @@ interface AnalysisResult {
   reasoning: string;
 }
 
+type ExampleType = "apto" | "ch_menor" | "nota_baixa" | "ementa_invalida";
+
 export default function HomePage() {
   const [courses, setCourses] = useState<InternalCourse[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
@@ -60,6 +59,9 @@ export default function HomePage() {
   // Seleção UFRPE
   const [selectedCourseId, setSelectedCourseId] = useState<number | "">("");
   const [selectedSubjectId, setSelectedSubjectId] = useState<number | "">("");
+
+  // Exemplo selecionado no momento
+  const [activeExample, setActiveExample] = useState<ExampleType | null>(null);
 
   // Dados da Disciplina Externa
   const [externalSubject, setExternalSubject] = useState({
@@ -118,55 +120,130 @@ export default function HomePage() {
     (s) => s.id === Number(selectedSubjectId)
   );
 
-  // Exemplos rápidos
-  const loadExamplePositive = () => {
-    const bsiCourse = courses.find((c) => c.code === "BSI");
-    if (bsiCourse) {
-      setSelectedCourseId(bsiCourse.id);
-      const progSubject = bsiCourse.subjects.find((s) => s.code === "0-3");
-      if (progSubject) setSelectedSubjectId(progSubject.id);
+  // Manipular troca de curso
+  const handleCourseChange = (newCourseId: number) => {
+    setSelectedCourseId(newCourseId);
+    setActiveExample(null);
+    const course = courses.find((c) => c.id === newCourseId);
+    if (course && course.subjects && course.subjects.length > 0) {
+      setSelectedSubjectId(course.subjects[0].id);
+    } else {
+      setSelectedSubjectId("");
     }
-    setExternalSubject({
-      name: "Algoritmos e Estrutura de Dados I",
-      sourceInstitution: "UFPE - Universidade Federal de Pernambuco",
-      sourceCourse: "Ciência da Computação",
-      workloadHours: "60",
-      finalGrade: "8.5",
-      completionTerm: "2023.2",
-      syllabus:
-        "Conceitos fundamentais de algoritmos. Variáveis, operadores aritméticos e expressões lógicas. Estruturas condicionais e de repetição. Vetores e matrizes. Modularização e subprogramas: funções, procedimentos e passagem de parâmetros. Recursão e noções de complexidade.",
-    });
-    setAnalysisError(null);
   };
 
-  const loadExampleInsufficientWorkload = () => {
+  // Manipular troca de disciplina
+  const handleSubjectChange = (newSubjectId: number) => {
+    setSelectedSubjectId(newSubjectId);
+    setActiveExample(null);
+  };
+
+  // Opções para o componente SearchableSelect
+  const courseOptions = courses.map((c) => ({
+    id: c.id,
+    title: c.name,
+    subtitle: c.ppcVersion,
+    badge: c.code,
+    searchKey: `${c.name} ${c.code} ${c.ppcVersion}`,
+  }));
+
+  const subjectOptions = (currentCourse?.subjects || []).map((s) => ({
+    id: s.id,
+    title: `${s.code} - ${s.name}`,
+    subtitle: `${s.workloadHours}h ${s.isMandatory ? "• Obrigatória" : "• Optativa"}`,
+    badge: `${s.workloadHours}h`,
+    searchKey: `${s.code} ${s.name} ${s.workloadHours}h`,
+  }));
+
+  // Carregamento de Exemplos
+  const loadExample = (type: ExampleType) => {
+    setActiveExample(type);
+    setAnalysisError(null);
+    setAnalysisResult(null);
+
+    // Ajusta o curso e a disciplina alvo para Princípios de Programação em BSI (60h)
     const bsiCourse = courses.find((c) => c.code === "BSI");
     if (bsiCourse) {
       setSelectedCourseId(bsiCourse.id);
       const progSubject = bsiCourse.subjects.find((s) => s.code === "0-3");
-      if (progSubject) setSelectedSubjectId(progSubject.id);
+      if (progSubject) {
+        setSelectedSubjectId(progSubject.id);
+      } else if (bsiCourse.subjects.length > 0) {
+        setSelectedSubjectId(bsiCourse.subjects[0].id);
+      }
     }
+
+    if (type === "apto") {
+      setExternalSubject({
+        name: "Algoritmos e Estrutura de Dados I",
+        sourceInstitution: "UFPE - Universidade Federal de Pernambuco",
+        sourceCourse: "Ciência da Computação",
+        workloadHours: "60",
+        finalGrade: "8.5",
+        completionTerm: "2023.2",
+        syllabus:
+          "Conceitos fundamentais de algoritmos. Variáveis, operadores aritméticos e expressões lógicas. Estruturas condicionais e de repetição. Vetores e matrizes. Modularização e subprogramas: funções, procedimentos e passagem de parâmetros. Recursão e noções de complexidade de algoritmos.",
+      });
+    } else if (type === "ch_menor") {
+      setExternalSubject({
+        name: "Fundamentos de Programação",
+        sourceInstitution: "Faculdade Integrada do Recife",
+        sourceCourse: "Sistemas para Internet",
+        workloadHours: "45", // 45h < 60h!
+        finalGrade: "9.0",
+        completionTerm: "2024.1",
+        syllabus:
+          "Introdução à programação estruturada. Variáveis, expressões, operadores lógicos e estruturas condicionais. Laços de repetição (while, for). Modularização com funções e procedimentos. Estruturas de dados básicas e recursividade.",
+      });
+    } else if (type === "nota_baixa") {
+      setExternalSubject({
+        name: "Algoritmos e Lógica de Programação",
+        sourceInstitution: "UPE - Universidade de Pernambuco",
+        sourceCourse: "Engenharia de Software",
+        workloadHours: "60",
+        finalGrade: "5.5", // 5.5 < 7.0!
+        completionTerm: "2023.2",
+        syllabus:
+          "Lógica de programação e construção de algoritmos. Tipos de dados, variáveis e operadores. Estruturas de controle de fluxo e repetição. Vetores e matrizes. Subprogramação: funções e procedimentos com passagem de parâmetros. Recursão.",
+      });
+    } else if (type === "ementa_invalida") {
+      setExternalSubject({
+        name: "Informática Básica e Ferramentas Digitais",
+        sourceInstitution: "Faculdade Metropolitana",
+        sourceCourse: "Administração",
+        workloadHours: "60",
+        finalGrade: "9.5",
+        completionTerm: "2023.1",
+        syllabus:
+          "Conceitos fundamentais de informática e sistemas operacionais. Navegação na internet e segurança básica para usuários. Processamento de texto e formatação de documentos no Microsoft Word. Elaboração de planilhas eletrônicas e fórmulas simples no Microsoft Excel. Apresentações corporativas com PowerPoint.",
+      });
+    }
+  };
+
+  // Limpar formulário de disciplina cursada
+  const handleClearExternal = () => {
+    setActiveExample(null);
     setExternalSubject({
-      name: "Fundamentos de Programação",
-      sourceInstitution: "Faculdade Externa",
-      sourceCourse: "Sistemas para Internet",
-      workloadHours: "45", // Menor que 60h!
-      finalGrade: "9.0",
-      completionTerm: "2024.1",
-      syllabus:
-        "Introdução à programação. Lógica de programação estruturada. Variáveis, expressões, laços de repetição (for, while) e funções. Estruturas de dados básicas e recursividade.",
+      name: "",
+      sourceInstitution: "",
+      sourceCourse: "",
+      workloadHours: "",
+      finalGrade: "",
+      completionTerm: "2023.2",
+      syllabus: "",
     });
     setAnalysisError(null);
+    setAnalysisResult(null);
   };
 
   // Disparar Análise e abrir modal
   const handleAnalyze = async () => {
     if (!currentSubject) {
-      setAnalysisError("Selecione uma disciplina da UFRPE.");
+      setAnalysisError("Selecione uma disciplina da UFRPE a ser dispensada.");
       return;
     }
     if (!externalSubject.name || !externalSubject.workloadHours || !externalSubject.syllabus) {
-      setAnalysisError("Preencha o nome, carga horária e ementa da disciplina cursada.");
+      setAnalysisError("Preencha ao menos o nome, a carga horária e a ementa da disciplina cursada.");
       return;
     }
 
@@ -192,12 +269,12 @@ export default function HomePage() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Erro na análise da IA");
+        throw new Error(data.error || "Erro na análise técnica");
       }
 
       setAnalysisResult(data.analysis);
     } catch (err: any) {
-      setAnalysisError(err.message || "Falha ao se comunicar com a IA");
+      setAnalysisError(err.message || "Falha ao se comunicar com o servidor de análise");
     } finally {
       setIsAnalyzing(false);
     }
@@ -242,144 +319,252 @@ export default function HomePage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-5 pb-16 px-1 sm:px-4">
-      {/* Título simples e direto */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-200">
+      {/* Cabeçalho da Página com Tooltip de Requisitos */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            Simulador de Dispensa de Disciplinas
-          </h1>
-          <p className="text-xs text-slate-500">
-            Validação acadêmica de equivalência curricular • UFRPE
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-black text-[#071E41] tracking-tight">
+              Simulador de Dispensa de Disciplinas
+            </h1>
+            <InfoTooltip title="Critérios para Aprovação da Dispensa" align="left">
+              <div className="space-y-2 text-xs">
+                <p className="font-semibold text-[#071E41]">
+                  Para que a dispensa seja deferida pela UFRPE, o pedido deve cumprir simultaneamente os 3 requisitos:
+                </p>
+                <div className="space-y-1.5 pl-1">
+                  <div className="flex items-start gap-1.5">
+                    <span className="font-bold text-[#1351B4] shrink-0">•</span>
+                    <span>
+                      <strong className="text-[#071E41]">Carga Horária:</strong> Deve ser igual ou superior (≥ 100%) à carga horária da disciplina na UFRPE.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-1.5">
+                    <span className="font-bold text-[#1351B4] shrink-0">•</span>
+                    <span>
+                      <strong className="text-[#071E41]">Ementa / Conteúdo:</strong> Equivalência de pelo menos 80% dos tópicos essenciais.
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-1.5">
+                    <span className="font-bold text-[#1351B4] shrink-0">•</span>
+                    <span>
+                      <strong className="text-[#071E41]">Nota Final:</strong> Nota de aproveitamento mínima de 7,0 na disciplina cursada.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </InfoTooltip>
+          </div>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Validação acadêmica de equivalência curricular e carga horária • UFRPE
           </p>
-        </div>
-        <div className="text-[11px] text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200 self-start sm:self-auto font-medium">
-          Regra Rural: CH ≥ 100% • Ementa ≥ 80% • Nota ≥ 7,0
         </div>
       </div>
 
-      {/* Formulário Centralizado e Limpo */}
+      {/* ======================================================== */}
+      {/* SEÇÃO DE EXEMPLOS (LOCALIZADA NO TOPO DA PÁGINA)          */}
+      {/* ======================================================== */}
+      <div className="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-5 shadow-xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-[#071E41] tracking-wide uppercase">
+              Exemplos:
+            </span>
+            <span className="text-[11px] text-slate-500">
+              Preencha automaticamente os dados da página para simular cada caso:
+            </span>
+          </div>
+          {activeExample && (
+            <button
+              type="button"
+              onClick={handleClearExternal}
+              className="text-[11px] text-[#1351B4] hover:text-[#071E41] font-semibold flex items-center gap-1 self-start sm:self-auto cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Limpar campos</span>
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {/* Exemplo 1: Apto */}
+          <button
+            type="button"
+            onClick={() => loadExample("apto")}
+            className={`p-2.5 rounded-lg border text-left transition flex flex-col justify-between cursor-pointer ${
+              activeExample === "apto"
+                ? "bg-[#e8f0fe] border-[#1351B4] ring-2 ring-[#1351B4]/20"
+                : "bg-[#F8F8F8] hover:bg-slate-100 border-slate-200 hover:border-[#1351B4]"
+            }`}
+          >
+            <div className="flex items-center justify-between w-full mb-1">
+              <span className="text-xs font-bold text-[#071E41]">Apto</span>
+              <span className="w-2 h-2 rounded-full bg-emerald-600" />
+            </div>
+            <span className="text-[10px] text-slate-500 leading-tight">
+              UFPE • 60h • Nota 8.5
+            </span>
+          </button>
+
+          {/* Exemplo 2: Inapto por Carga Horária */}
+          <button
+            type="button"
+            onClick={() => loadExample("ch_menor")}
+            className={`p-2.5 rounded-lg border text-left transition flex flex-col justify-between cursor-pointer ${
+              activeExample === "ch_menor"
+                ? "bg-[#e8f0fe] border-[#1351B4] ring-2 ring-[#1351B4]/20"
+                : "bg-[#F8F8F8] hover:bg-slate-100 border-slate-200 hover:border-[#1351B4]"
+            }`}
+          >
+            <div className="flex items-center justify-between w-full mb-1">
+              <span className="text-xs font-bold text-[#071E41]">
+                Inapto por Carga Horária
+              </span>
+              <span className="w-2 h-2 rounded-full bg-red-600" />
+            </div>
+            <span className="text-[10px] text-slate-500 leading-tight">
+              CH 45h &lt; 60h da UFRPE
+            </span>
+          </button>
+
+          {/* Exemplo 3: Inapto por Nota */}
+          <button
+            type="button"
+            onClick={() => loadExample("nota_baixa")}
+            className={`p-2.5 rounded-lg border text-left transition flex flex-col justify-between cursor-pointer ${
+              activeExample === "nota_baixa"
+                ? "bg-[#e8f0fe] border-[#1351B4] ring-2 ring-[#1351B4]/20"
+                : "bg-[#F8F8F8] hover:bg-slate-100 border-slate-200 hover:border-[#1351B4]"
+            }`}
+          >
+            <div className="flex items-center justify-between w-full mb-1">
+              <span className="text-xs font-bold text-[#071E41]">
+                Inapto por Nota
+              </span>
+              <span className="w-2 h-2 rounded-full bg-red-600" />
+            </div>
+            <span className="text-[10px] text-slate-500 leading-tight">
+              Nota 5.5 &lt; 7.0 mínima
+            </span>
+          </button>
+
+          {/* Exemplo 4: Inapto por Ementa */}
+          <button
+            type="button"
+            onClick={() => loadExample("ementa_invalida")}
+            className={`p-2.5 rounded-lg border text-left transition flex flex-col justify-between cursor-pointer ${
+              activeExample === "ementa_invalida"
+                ? "bg-[#e8f0fe] border-[#1351B4] ring-2 ring-[#1351B4]/20"
+                : "bg-[#F8F8F8] hover:bg-slate-100 border-slate-200 hover:border-[#1351B4]"
+            }`}
+          >
+            <div className="flex items-center justify-between w-full mb-1">
+              <span className="text-xs font-bold text-[#071E41]">
+                Inapto por Ementa
+              </span>
+              <span className="w-2 h-2 rounded-full bg-red-600" />
+            </div>
+            <span className="text-[10px] text-slate-500 leading-tight">
+              Informática vs Programação
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Formulário Principal */}
       <div className="space-y-5 sm:space-y-6">
-        {/* Bloco 1: Disciplina da UFRPE */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-            <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs shrink-0">
+        {/* ======================================================== */}
+        {/* BLOCO 1: DISCIPLINA A SER DISPENSADA                      */}
+        {/* ======================================================== */}
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+            <div className="w-7 h-7 rounded-lg bg-[#071E41] text-white flex items-center justify-center font-bold text-xs shrink-0">
               1
             </div>
-            <h2 className="font-bold text-slate-900 text-sm sm:text-base">
-              Disciplina Alvo na UFRPE
+            <h2 className="font-bold text-[#071E41] text-sm sm:text-base">
+              Disciplina a ser dispensada
             </h2>
           </div>
 
           {loadingCourses ? (
-            <div className="py-4 text-center text-sm text-slate-600">
-              Carregando dados da UFRPE...
+            <div className="py-6 text-center text-xs text-slate-500">
+              Carregando dados curriculares da UFRPE...
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-800 mb-1.5">
-                  Curso da UFRPE
-                </label>
-                <select
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg text-slate-900 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700"
-                  value={selectedCourseId}
-                  onChange={(e) => {
-                    const val = Number(e.target.value);
-                    setSelectedCourseId(val);
-                    const course = courses.find((c) => c.id === val);
-                    if (course && course.subjects.length > 0) {
-                      setSelectedSubjectId(course.subjects[0].id);
-                    }
-                  }}
-                >
-                  {courses.map((c) => (
-                    <option key={c.id} value={c.id} className="text-slate-900">
-                      {c.name} ({c.code}) - {c.ppcVersion}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {/* Busca de Curso com Tooltip BSI e ADM */}
+              <SearchableSelect
+                label="Curso da UFRPE"
+                placeholder="Selecione ou busque o curso..."
+                searchPlaceholder="Digite o nome ou código (ex: BSI, ADM)..."
+                options={courseOptions}
+                value={selectedCourseId}
+                onChange={handleCourseChange}
+                infoTooltip={
+                  <InfoTooltip title="Abrangência de Cursos" align="left">
+                    <p className="text-slate-700">
+                      Por enquanto, o sistema abrange apenas as disciplinas dos cursos de{" "}
+                      <strong className="text-[#071E41]">Sistemas de Informação (BSI)</strong> e{" "}
+                      <strong className="text-[#071E41]">Administração (ADM)</strong> da UFRPE.
+                    </p>
+                    <p className="text-slate-500 text-[11px] mt-1">
+                      Outros cursos da universidade serão integrados em atualizações futuras.
+                    </p>
+                  </InfoTooltip>
+                }
+              />
 
-              <div>
-                <label className="block text-xs font-bold text-slate-800 mb-1.5">
-                  Disciplina a Dispensar
-                </label>
-                <select
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg text-slate-900 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700"
-                  value={selectedSubjectId}
-                  onChange={(e) => setSelectedSubjectId(Number(e.target.value))}
-                >
-                  {currentCourse?.subjects.map((s) => (
-                    <option key={s.id} value={s.id} className="text-slate-900">
-                      {s.code} - {s.name} ({s.workloadHours}h)
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {/* Busca da Disciplina com filtro em tempo real */}
+              <SearchableSelect
+                label="Disciplina a Dispensar"
+                placeholder="Selecione ou busque a disciplina..."
+                searchPlaceholder="Digite o código ou nome (ex: 0-3, Programação)..."
+                options={subjectOptions}
+                value={selectedSubjectId}
+                onChange={handleSubjectChange}
+              />
             </div>
           )}
 
           {/* Visualizador da Ementa UFRPE */}
           {currentSubject && (
-            <div className="bg-slate-50 rounded-lg p-3.5 sm:p-4 border border-slate-200 space-y-2">
+            <div className="bg-[#F8F8F8] rounded-xl p-3.5 sm:p-4 border border-slate-200 space-y-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">
+                <span className="text-xs font-bold text-[#071E41] uppercase tracking-wide">
                   Ementa Oficial no PPC da UFRPE
                 </span>
-                <span className="px-2.5 py-1 rounded bg-emerald-100 text-emerald-900 font-bold text-xs border border-emerald-200 self-start sm:self-auto">
+                <span className="px-2.5 py-1 rounded bg-[#e8f0fe] text-[#1351B4] font-bold text-xs border border-[#1351B4]/20 self-start sm:self-auto">
                   Carga Horária Obrigatória: {currentSubject.workloadHours}h
                 </span>
               </div>
-              <p className="text-xs text-slate-700 leading-relaxed italic bg-white p-3 rounded border border-slate-200">
+              <p className="text-xs text-slate-700 leading-relaxed italic bg-white p-3 rounded-lg border border-slate-200">
                 &ldquo;{currentSubject.syllabus}&rdquo;
               </p>
             </div>
           )}
         </div>
 
-        {/* Bloco 2: Disciplina Cursada Anteriormente */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs shrink-0">
-                2
-              </div>
-              <h2 className="font-bold text-slate-900 text-sm sm:text-base">
-                Disciplina Cursada Anteriormente
-              </h2>
+        {/* ======================================================== */}
+        {/* BLOCO 2: DISCIPLINA CURSADA                              */}
+        {/* ======================================================== */}
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4 sm:space-y-5">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+            <div className="w-7 h-7 rounded-lg bg-[#071E41] text-white flex items-center justify-center font-bold text-xs shrink-0">
+              2
             </div>
-
-            {/* Presets Responsivos */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-slate-600 font-medium hidden lg:inline">
-                Testar rápido:
-              </span>
-              <button
-                type="button"
-                onClick={loadExamplePositive}
-                className="flex-1 sm:flex-initial text-xs px-2.5 py-1.5 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-300 rounded-lg font-semibold transition text-center"
-              >
-                ⚡ Exemplo Apto (UFPE)
-              </button>
-              <button
-                type="button"
-                onClick={loadExampleInsufficientWorkload}
-                className="flex-1 sm:flex-initial text-xs px-2.5 py-1.5 bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 rounded-lg font-semibold transition text-center"
-              >
-                ⚡ Exemplo CH Menor (45h)
-              </button>
-            </div>
+            <h2 className="font-bold text-[#071E41] text-sm sm:text-base">
+              Disciplina Cursada
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">
+              <label className="block text-xs font-bold text-[#071E41] mb-1">
                 Instituição de Origem *
               </label>
               <input
                 type="text"
-                placeholder="Ex: UFPE, IFPE, UNICAP"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg text-slate-900 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                placeholder="Ex: UFPE, IFPE, UPE, UNICAP"
+                className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:border-[#1351B4]"
                 value={externalSubject.sourceInstitution}
                 onChange={(e) =>
                   setExternalSubject({ ...externalSubject, sourceInstitution: e.target.value })
@@ -388,13 +573,13 @@ export default function HomePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">
+              <label className="block text-xs font-bold text-[#071E41] mb-1">
                 Curso de Origem
               </label>
               <input
                 type="text"
-                placeholder="Ex: Ciência da Computação"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg text-slate-900 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                placeholder="Ex: Ciência da Computação, Engenharia de Software"
+                className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:border-[#1351B4]"
                 value={externalSubject.sourceCourse}
                 onChange={(e) =>
                   setExternalSubject({ ...externalSubject, sourceCourse: e.target.value })
@@ -403,13 +588,13 @@ export default function HomePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">
+              <label className="block text-xs font-bold text-[#071E41] mb-1">
                 Nome da Disciplina Cursada *
               </label>
               <input
                 type="text"
-                placeholder="Ex: Algoritmos e Programação"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg text-slate-900 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                placeholder="Ex: Algoritmos e Programação de Computadores"
+                className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:border-[#1351B4]"
                 value={externalSubject.name}
                 onChange={(e) =>
                   setExternalSubject({ ...externalSubject, name: e.target.value })
@@ -419,13 +604,13 @@ export default function HomePage() {
 
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-800 mb-1">
+                <label className="block text-xs font-bold text-[#071E41] mb-1">
                   Carga Horária (h) *
                 </label>
                 <input
                   type="number"
                   placeholder="Ex: 60"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg text-slate-900 bg-white placeholder-slate-400 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 font-semibold focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:border-[#1351B4]"
                   value={externalSubject.workloadHours}
                   onChange={(e) =>
                     setExternalSubject({ ...externalSubject, workloadHours: e.target.value })
@@ -434,14 +619,14 @@ export default function HomePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-800 mb-1">
+                <label className="block text-xs font-bold text-[#071E41] mb-1">
                   Nota Final
                 </label>
                 <input
                   type="number"
                   step="0.1"
                   placeholder="Ex: 8.5"
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg text-slate-900 bg-white placeholder-slate-400 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 font-semibold focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:border-[#1351B4]"
                   value={externalSubject.finalGrade}
                   onChange={(e) =>
                     setExternalSubject({ ...externalSubject, finalGrade: e.target.value })
@@ -453,17 +638,17 @@ export default function HomePage() {
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-bold text-slate-800">
+              <label className="block text-xs font-bold text-[#071E41]">
                 Ementa / Conteúdo Programático Cursado *
               </label>
               <span className="text-[11px] text-slate-500">
-                Cole o texto do programa
+                Cole o texto do programa oficial
               </span>
             </div>
             <textarea
               rows={4}
-              placeholder="Cole aqui os tópicos e objetivos da ementa cursada..."
-              className="w-full p-3 text-sm border border-slate-300 rounded-lg text-slate-900 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700 leading-relaxed"
+              placeholder="Cole aqui os tópicos, objetivos e conteúdo programático da disciplina cursada..."
+              className="w-full p-3 text-xs sm:text-sm border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:border-[#1351B4] leading-relaxed"
               value={externalSubject.syllabus}
               onChange={(e) =>
                 setExternalSubject({ ...externalSubject, syllabus: e.target.value })
@@ -491,19 +676,30 @@ export default function HomePage() {
                 <span className="font-bold">{currentSubject.workloadHours}h</span> exigidas pela UFRPE.{" "}
                 {Number(externalSubject.workloadHours) >= currentSubject.workloadHours ? (
                   <span className="text-emerald-800 font-bold block sm:inline">
-                    ✓ Atende à exigência da Rural (CH igual ou superior).
+                    Atende à exigência da Rural (CH igual ou superior).
                   </span>
                 ) : (
                   <span className="text-red-800 font-bold block sm:inline">
-                    ✗ CH insuficiente! A Rural indefere qualquer dispensa com CH menor.
+                    CH insuficiente! A Rural indefere qualquer dispensa com CH menor.
                   </span>
                 )}
               </div>
             </div>
           )}
 
+          {/* Alerta de Nota Dinâmico */}
+          {externalSubject.finalGrade && Number(externalSubject.finalGrade) < 7.0 && (
+            <div className="p-3 sm:p-3.5 rounded-lg text-xs font-medium flex items-start sm:items-center gap-2.5 border bg-red-50 text-red-950 border-red-300">
+              <AlertTriangle className="w-5 h-5 text-red-700 shrink-0 mt-0.5 sm:mt-0" />
+              <div className="leading-relaxed">
+                <strong>Nota Final:</strong> Você informou nota{" "}
+                <span className="font-bold underline">{externalSubject.finalGrade}</span>. A UFRPE exige nota final igual ou superior a 7,0 para aprovação do pedido de dispensa.
+              </div>
+            </div>
+          )}
+
           {analysisError && (
-            <div className="p-3 bg-red-100 text-red-900 rounded-lg text-xs border border-red-300 flex items-center gap-2 font-medium">
+            <div className="p-3 bg-red-50 text-red-900 rounded-lg text-xs border border-red-300 flex items-center gap-2 font-medium">
               <XCircle className="w-4 h-4 shrink-0 text-red-700" />
               <span>{analysisError}</span>
             </div>
@@ -514,13 +710,13 @@ export default function HomePage() {
             type="button"
             disabled={isAnalyzing}
             onClick={handleAnalyze}
-            className={`w-full py-3.5 px-4 sm:px-6 rounded-xl font-bold text-sm sm:text-base text-white flex items-center justify-center gap-2 shadow-sm transition ${
+            className={`w-full py-3.5 px-4 sm:px-6 rounded-xl font-bold text-sm sm:text-base text-white flex items-center justify-center gap-2 shadow-xs transition ${
               isAnalyzing
-                ? "bg-emerald-900 opacity-90 cursor-wait"
-                : "bg-emerald-700 hover:bg-emerald-800 cursor-pointer"
+                ? "bg-[#071E41] opacity-90 cursor-wait"
+                : "bg-[#1351B4] hover:bg-[#0e3f8c] cursor-pointer"
             }`}
           >
-            <Sparkles className="w-5 h-5 text-emerald-300 shrink-0" />
+            <Sparkles className="w-5 h-5 text-white/90 shrink-0" />
             <span>Analisar Viabilidade com IA</span>
             <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
@@ -534,17 +730,17 @@ export default function HomePage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-xs overflow-y-auto">
           <div className="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto sm:my-8 max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
-            <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#071E41] text-white flex items-center justify-between border-b border-white/10 shrink-0">
               <div className="flex items-center gap-2 sm:gap-2.5">
-                <Sparkles className="w-5 h-5 text-emerald-400 shrink-0" />
+                <Sparkles className="w-5 h-5 text-[#1351B4] shrink-0" />
                 <h3 className="font-bold text-white text-sm sm:text-base truncate">
-                  Parecer Técnico de Dispensa • UFRPE
+                  Parecer Técnico de Dispensa
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg transition"
+                className="text-white/70 hover:text-white p-1 rounded-lg transition cursor-pointer"
                 aria-label="Fechar modal"
               >
                 <X className="w-5 h-5" />
@@ -556,10 +752,10 @@ export default function HomePage() {
               {/* Estado de Carregamento */}
               {isAnalyzing && (
                 <div className="py-10 sm:py-16 px-4 text-center space-y-4">
-                  <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto" />
+                  <div className="w-12 h-12 border-4 border-[#1351B4] border-t-transparent rounded-full animate-spin mx-auto" />
                   <div className="space-y-1">
-                    <p className="text-base font-bold text-slate-900">
-                      Avaliando ementa com IA Groq...
+                    <p className="text-base font-bold text-[#071E41]">
+                      Avaliando ementa com inteligência computacional...
                     </p>
                     <p className="text-xs text-slate-600 max-w-sm mx-auto">
                       Realizando leitura semântica detalhada, conferindo regras de carga horária e tópicos do PPC da UFRPE.
@@ -621,7 +817,7 @@ export default function HomePage() {
 
                   {/* 3 Cartões de Métricas (Responsivos) */}
                   <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                    <div className="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-200 text-center space-y-1">
+                    <div className="bg-[#F8F8F8] p-2.5 sm:p-3 rounded-xl border border-slate-200 text-center space-y-1">
                       <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-700 block truncate">
                         Carga Horária
                       </span>
@@ -641,11 +837,11 @@ export default function HomePage() {
                             : "bg-red-100 text-red-900"
                         }`}
                       >
-                        {analysisResult.passedWorkloadRequirement ? "≥ 100% (OK)" : "< 100%"}
+                        {analysisResult.passedWorkloadRequirement ? "≥ 100% (Aprovado)" : "< 100%"}
                       </span>
                     </div>
 
-                    <div className="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-200 text-center space-y-1">
+                    <div className="bg-[#F8F8F8] p-2.5 sm:p-3 rounded-xl border border-slate-200 text-center space-y-1">
                       <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-700 block truncate">
                         Ementa
                       </span>
@@ -665,11 +861,11 @@ export default function HomePage() {
                             : "bg-red-100 text-red-900"
                         }`}
                       >
-                        {analysisResult.passedSyllabusRequirement ? "≥ 80% (OK)" : "< 80%"}
+                        {analysisResult.passedSyllabusRequirement ? "≥ 80% (Aprovado)" : "< 80%"}
                       </span>
                     </div>
 
-                    <div className="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-200 text-center space-y-1">
+                    <div className="bg-[#F8F8F8] p-2.5 sm:p-3 rounded-xl border border-slate-200 text-center space-y-1">
                       <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-700 block truncate">
                         Nota
                       </span>
@@ -689,17 +885,18 @@ export default function HomePage() {
                             : "bg-red-100 text-red-900"
                         }`}
                       >
-                        {analysisResult.passedGradeRequirement ? "≥ 7.0 (OK)" : "< 7.0"}
+                        {analysisResult.passedGradeRequirement ? "≥ 7.0 (Aprovado)" : "< 7.0"}
                       </span>
                     </div>
                   </div>
 
                   {/* Tópicos Identificados */}
-                  <div className="space-y-3 bg-slate-50 p-3.5 sm:p-4 rounded-xl border border-slate-200">
+                  <div className="space-y-3 bg-[#F8F8F8] p-3.5 sm:p-4 rounded-xl border border-slate-200">
                     {analysisResult.topicsMatched.length > 0 && (
                       <div>
-                        <span className="text-xs font-bold text-slate-900 block mb-1.5">
-                          ✓ Conteúdos Contemplados:
+                        <span className="text-xs font-bold text-[#071E41] flex items-center gap-1 mb-1.5">
+                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          Conteúdos Contemplados:
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {analysisResult.topicsMatched.map((topic, i) => (
@@ -716,8 +913,9 @@ export default function HomePage() {
 
                     {analysisResult.topicsMissing.length > 0 && (
                       <div>
-                        <span className="text-xs font-bold text-slate-900 block mb-1.5">
-                          ✗ Conteúdos Faltantes da UFRPE:
+                        <span className="text-xs font-bold text-[#071E41] flex items-center gap-1 mb-1.5">
+                          <X className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                          Conteúdos Faltantes da UFRPE:
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {analysisResult.topicsMissing.map((topic, i) => (
@@ -734,9 +932,9 @@ export default function HomePage() {
                   </div>
 
                   {/* Parecer Acadêmico Formal */}
-                  <div className="bg-slate-50 p-3.5 sm:p-4 rounded-xl border border-slate-200 space-y-2">
-                    <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5 uppercase tracking-wide">
-                      <FileText className="w-4 h-4 text-emerald-700 shrink-0" />
+                  <div className="bg-[#F8F8F8] p-3.5 sm:p-4 rounded-xl border border-slate-200 space-y-2">
+                    <span className="text-xs font-bold text-[#071E41] flex items-center gap-1.5 uppercase tracking-wide">
+                      <FileText className="w-4 h-4 text-[#1351B4] shrink-0" />
                       Parecer Consolidado da Avaliação:
                     </span>
                     <p className="text-xs text-slate-800 leading-relaxed italic bg-white p-3 sm:p-3.5 rounded-lg border border-slate-200 whitespace-pre-line">
@@ -745,10 +943,10 @@ export default function HomePage() {
                   </div>
 
                   {/* Formulário para Oficializar e Salvar */}
-                  <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                  <div className="p-3.5 sm:p-4 bg-[#F8F8F8] rounded-xl border border-slate-200 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                      <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
-                        Oficializar Simulação (Salvar no Banco)
+                      <h4 className="text-xs font-bold text-[#071E41] uppercase tracking-wide">
+                        Oficializar Simulação
                       </h4>
                       <span className="text-[11px] text-slate-500">
                         Opcional para protocolo
@@ -759,7 +957,7 @@ export default function HomePage() {
                       <input
                         type="text"
                         placeholder="Nome Completo do Aluno *"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg text-slate-900 bg-white placeholder-slate-400 font-medium focus:ring-2 focus:ring-emerald-700 focus:outline-none"
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:ring-2 focus:ring-[#1351B4] focus:outline-none"
                         value={studentData.name}
                         onChange={(e) =>
                           setStudentData({ ...studentData, name: e.target.value })
@@ -768,7 +966,7 @@ export default function HomePage() {
                       <input
                         type="text"
                         placeholder="CPF *"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg text-slate-900 bg-white placeholder-slate-400 font-medium focus:ring-2 focus:ring-emerald-700 focus:outline-none"
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:ring-2 focus:ring-[#1351B4] focus:outline-none"
                         value={studentData.cpf}
                         onChange={(e) =>
                           setStudentData({ ...studentData, cpf: e.target.value })
@@ -777,7 +975,7 @@ export default function HomePage() {
                       <input
                         type="text"
                         placeholder="Matrícula UFRPE"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg text-slate-900 bg-white placeholder-slate-400 font-medium focus:ring-2 focus:ring-emerald-700 focus:outline-none"
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:ring-2 focus:ring-[#1351B4] focus:outline-none"
                         value={studentData.enrollmentNumber}
                         onChange={(e) =>
                           setStudentData({ ...studentData, enrollmentNumber: e.target.value })
@@ -786,7 +984,7 @@ export default function HomePage() {
                       <input
                         type="text"
                         placeholder="Telefone de Contato"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg text-slate-900 bg-white placeholder-slate-400 font-medium focus:ring-2 focus:ring-emerald-700 focus:outline-none"
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:ring-2 focus:ring-[#1351B4] focus:outline-none"
                         value={studentData.phone}
                         onChange={(e) =>
                           setStudentData({ ...studentData, phone: e.target.value })
@@ -804,32 +1002,52 @@ export default function HomePage() {
                         type="button"
                         disabled={isSaving}
                         onClick={handleSave}
-                        className="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+                        className="w-full py-2.5 px-4 bg-[#071E41] hover:bg-[#041228] text-white rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
                       >
                         {isSaving ? (
-                          <span>Salvando no banco de dados...</span>
+                          <span>Salvando requerimento...</span>
                         ) : (
                           <>
                             <Save className="w-4 h-4" />
-                            <span>Salvar Requerimento no Banco de Dados</span>
+                            <span>Salvar Requerimento</span>
                           </>
                         )}
                       </button>
                     )}
+
+                    {/* Botão de Download do PDF Oficial da UFRPE */}
+                    <div className="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                      <div className="text-left">
+                        <span className="text-xs font-bold text-[#071E41] block">
+                          Formulário Oficial de Dispensa
+                        </span>
+                        <span className="text-[11px] text-slate-500 block">
+                          Baixe o documento padrão para preenchimento e formalização do processo na UFRPE.
+                        </span>
+                      </div>
+                      <a
+                        href="/dispensa-de-disciplina-ufrpe.pdf"
+                        download="DISPENSA DE DISCIPLINA - UFRPE.pdf"
+                        className="px-3.5 py-2 bg-white hover:bg-[#e8f0fe] text-[#1351B4] border border-[#1351B4] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0 shadow-xs cursor-pointer"
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>Baixar PDF de Dispensa</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               )}
             </div>
 
             {/* Modal Footer */}
-            <div className="px-4 sm:px-6 py-3 bg-slate-100 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+            <div className="px-4 sm:px-6 py-3 bg-[#F8F8F8] border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
               <span className="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
                 UFRPE • Pró-Reitoria de Ensino
               </span>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-1.5 sm:py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold transition cursor-pointer"
+                className="px-4 py-1.5 sm:py-2 bg-white hover:bg-slate-50 text-[#071E41] border border-slate-300 rounded-lg text-xs font-bold transition cursor-pointer"
               >
                 Fechar
               </button>
