@@ -45,7 +45,6 @@ export function InfoTooltip({
     };
   }, [isOpen]);
 
-  // Alignment classes for desktop/mobile
   const alignClasses =
     align === "right"
       ? "right-0 sm:right-0 sm:left-auto"
@@ -66,36 +65,36 @@ export function InfoTooltip({
           e.stopPropagation();
           setIsOpen((prev) => !prev);
         }}
-        className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[#1351B4] hover:text-[#071E41] hover:bg-[#e8f0fe] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:ring-offset-1 cursor-pointer"
+        className="inline-flex items-center justify-center w-5 h-5 rounded-none border border-[#1351B4] bg-[#e8f0fe] text-[#1351B4] hover:bg-[#071E41] hover:text-white hover:border-[#071E41] transition cursor-pointer"
         aria-label={ariaLabel}
         aria-expanded={isOpen}
       >
-        <Info className="w-4 h-4" />
+        <Info className="w-3.5 h-3.5" />
       </button>
 
       {isOpen && (
         <div
           role="tooltip"
-          className={`absolute top-full mt-2 z-50 w-72 sm:w-84 max-w-[calc(100vw-2rem)] p-3.5 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 text-xs leading-relaxed animate-in fade-in zoom-in-95 duration-150 ${alignClasses}`}
+          className={`absolute top-full mt-1.5 z-50 w-72 sm:w-88 max-w-[calc(100vw-2rem)] p-4 bg-white text-slate-800 rounded-none shadow-2xl border-2 border-[#071E41] text-xs leading-relaxed animate-in fade-in zoom-in-95 duration-100 ${alignClasses}`}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-start justify-between gap-2 pb-2 mb-2 border-b border-slate-100">
+          <div className="flex items-start justify-between gap-2 pb-2 mb-2.5 border-b-2 border-slate-200">
             {title && (
-              <span className="font-bold text-[#071E41] text-xs flex items-center gap-1.5">
-                <Info className="w-3.5 h-3.5 text-[#1351B4]" />
+              <span className="font-black text-[#071E41] text-xs uppercase tracking-wide flex items-center gap-1.5">
+                <Info className="w-4 h-4 text-[#1351B4] shrink-0" />
                 {title}
               </span>
             )}
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-slate-400 hover:text-slate-600 p-0.5 rounded sm:hidden"
+              className="text-slate-400 hover:text-slate-700 p-0.5 rounded-none sm:hidden"
               aria-label="Fechar"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
-          <div className="text-slate-600 text-xs space-y-1.5">{children}</div>
+          <div className="text-slate-700 text-xs space-y-2">{children}</div>
         </div>
       )}
     </div>

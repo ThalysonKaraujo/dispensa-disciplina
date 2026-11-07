@@ -120,7 +120,6 @@ export default function HomePage() {
     (s) => s.id === Number(selectedSubjectId)
   );
 
-  // Manipular troca de curso
   const handleCourseChange = (newCourseId: number) => {
     setSelectedCourseId(newCourseId);
     setActiveExample(null);
@@ -132,13 +131,11 @@ export default function HomePage() {
     }
   };
 
-  // Manipular troca de disciplina
   const handleSubjectChange = (newSubjectId: number) => {
     setSelectedSubjectId(newSubjectId);
     setActiveExample(null);
   };
 
-  // Opções para o componente SearchableSelect
   const courseOptions = courses.map((c) => ({
     id: c.id,
     title: c.name,
@@ -155,13 +152,11 @@ export default function HomePage() {
     searchKey: `${s.code} ${s.name} ${s.workloadHours}h`,
   }));
 
-  // Carregamento de Exemplos
   const loadExample = (type: ExampleType) => {
     setActiveExample(type);
     setAnalysisError(null);
     setAnalysisResult(null);
 
-    // Ajusta o curso e a disciplina alvo para Princípios de Programação em BSI (60h)
     const bsiCourse = courses.find((c) => c.code === "BSI");
     if (bsiCourse) {
       setSelectedCourseId(bsiCourse.id);
@@ -189,7 +184,7 @@ export default function HomePage() {
         name: "Fundamentos de Programação",
         sourceInstitution: "Faculdade Integrada do Recife",
         sourceCourse: "Sistemas para Internet",
-        workloadHours: "45", // 45h < 60h!
+        workloadHours: "45",
         finalGrade: "9.0",
         completionTerm: "2024.1",
         syllabus:
@@ -201,7 +196,7 @@ export default function HomePage() {
         sourceInstitution: "UPE - Universidade de Pernambuco",
         sourceCourse: "Engenharia de Software",
         workloadHours: "60",
-        finalGrade: "5.5", // 5.5 < 7.0!
+        finalGrade: "5.5",
         completionTerm: "2023.2",
         syllabus:
           "Lógica de programação e construção de algoritmos. Tipos de dados, variáveis e operadores. Estruturas de controle de fluxo e repetição. Vetores e matrizes. Subprogramação: funções e procedimentos com passagem de parâmetros. Recursão.",
@@ -220,7 +215,6 @@ export default function HomePage() {
     }
   };
 
-  // Limpar formulário de disciplina cursada
   const handleClearExternal = () => {
     setActiveExample(null);
     setExternalSubject({
@@ -236,7 +230,6 @@ export default function HomePage() {
     setAnalysisResult(null);
   };
 
-  // Disparar Análise e abrir modal
   const handleAnalyze = async () => {
     if (!currentSubject) {
       setAnalysisError("Selecione uma disciplina da UFRPE a ser dispensada.");
@@ -280,7 +273,6 @@ export default function HomePage() {
     }
   };
 
-  // Salvar no Banco
   const handleSave = async () => {
     if (!analysisResult || !currentSubject) return;
 
@@ -318,90 +310,101 @@ export default function HomePage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5 pb-16 px-1 sm:px-4">
-      {/* Cabeçalho da Página com Tooltip de Requisitos */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+    <div className="w-full space-y-6 pb-16">
+      {/* ======================================================== */}
+      {/* BARRA DE TÍTULO INSTITUCIONAL (BORDA A BORDA / NOMES MAIORES) */}
+      {/* ======================================================== */}
+      <div className="bg-white border-2 border-slate-300 p-4 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-black text-[#071E41] tracking-tight">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-[#071E41] tracking-tight uppercase">
               Simulador de Dispensa de Disciplinas
-            </h1>
+            </h2>
             <InfoTooltip title="Critérios para Aprovação da Dispensa" align="left">
               <div className="space-y-2 text-xs">
-                <p className="font-semibold text-[#071E41]">
-                  Para que a dispensa seja deferida pela UFRPE, o pedido deve cumprir simultaneamente os 3 requisitos:
+                <p className="font-bold text-[#071E41]">
+                  Para deferimento da dispensa pela UFRPE, o pedido deve cumprir simultaneamente os 3 requisitos:
                 </p>
                 <div className="space-y-1.5 pl-1">
                   <div className="flex items-start gap-1.5">
                     <span className="font-bold text-[#1351B4] shrink-0">•</span>
                     <span>
-                      <strong className="text-[#071E41]">Carga Horária:</strong> Deve ser igual ou superior (≥ 100%) à carga horária da disciplina na UFRPE.
+                      <strong className="text-[#071E41]">Carga Horária (CH):</strong> Deve ser igual ou superior (≥ 100%) à da disciplina da UFRPE.
                     </span>
                   </div>
                   <div className="flex items-start gap-1.5">
                     <span className="font-bold text-[#1351B4] shrink-0">•</span>
                     <span>
-                      <strong className="text-[#071E41]">Ementa / Conteúdo:</strong> Equivalência de pelo menos 80% dos tópicos essenciais.
+                      <strong className="text-[#071E41]">Ementa / Conteúdo:</strong> Equivalência temática de pelo menos 80% dos tópicos essenciais.
                     </span>
                   </div>
                   <div className="flex items-start gap-1.5">
                     <span className="font-bold text-[#1351B4] shrink-0">•</span>
                     <span>
-                      <strong className="text-[#071E41]">Nota Final:</strong> Nota de aproveitamento mínima de 7,0 na disciplina cursada.
+                      <strong className="text-[#071E41]">Nota Final:</strong> Nota final mínima de 7,0 na disciplina cursada.
                     </span>
                   </div>
                 </div>
               </div>
             </InfoTooltip>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Validação acadêmica de equivalência curricular e carga horária • UFRPE
+          <p className="text-xs sm:text-sm font-semibold text-slate-600 mt-1 uppercase tracking-wide">
+            Pró-Reitoria de Ensino de Graduação • Pré-Validação de Equivalência Curricular
           </p>
+        </div>
+
+        <div className="flex items-center gap-2 self-start md:self-auto">
+          <span className="px-3 py-1 bg-[#F1F5F9] text-[#071E41] border border-slate-300 text-xs font-bold uppercase tracking-wider">
+            Norma Acadêmica UFRPE
+          </span>
         </div>
       </div>
 
       {/* ======================================================== */}
-      {/* SEÇÃO DE EXEMPLOS (LOCALIZADA NO TOPO DA PÁGINA)          */}
+      {/* SEÇÃO DE EXEMPLOS (PAINEL RETANGULAR / BORDA SUPERIOR)    */}
       {/* ======================================================== */}
-      <div className="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-5 shadow-xs space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+      <div className="bg-white border-t-4 border-[#1351B4] border-x-2 border-b-2 border-slate-300 p-4 sm:p-5 shadow-xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#071E41] tracking-wide uppercase">
+            <span className="text-xs sm:text-sm font-black text-[#071E41] uppercase tracking-wider">
               Exemplos:
             </span>
-            <span className="text-[11px] text-slate-500">
-              Preencha automaticamente os dados da página para simular cada caso:
+            <span className="text-xs text-slate-600 font-medium hidden sm:inline">
+              Selecione um caso para carregar os dados de simulação em toda a página:
             </span>
           </div>
+
           {activeExample && (
             <button
               type="button"
               onClick={handleClearExternal}
-              className="text-[11px] text-[#1351B4] hover:text-[#071E41] font-semibold flex items-center gap-1 self-start sm:self-auto cursor-pointer"
+              className="text-xs text-[#1351B4] hover:text-[#071E41] font-bold uppercase tracking-wide flex items-center gap-1 self-start sm:self-auto cursor-pointer"
             >
-              <RotateCcw className="w-3 h-3" />
-              <span>Limpar campos</span>
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Limpar formulário</span>
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {/* Exemplo 1: Apto */}
           <button
             type="button"
             onClick={() => loadExample("apto")}
-            className={`p-2.5 rounded-lg border text-left transition flex flex-col justify-between cursor-pointer ${
+            className={`p-3 border-2 text-left transition flex flex-col justify-between cursor-pointer rounded-none ${
               activeExample === "apto"
-                ? "bg-[#e8f0fe] border-[#1351B4] ring-2 ring-[#1351B4]/20"
-                : "bg-[#F8F8F8] hover:bg-slate-100 border-slate-200 hover:border-[#1351B4]"
+                ? "bg-[#e8f0fe] border-[#1351B4]"
+                : "bg-[#F8F8F8] hover:bg-white border-slate-300 hover:border-[#1351B4]"
             }`}
           >
             <div className="flex items-center justify-between w-full mb-1">
-              <span className="text-xs font-bold text-[#071E41]">Apto</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-600" />
+              <span className="text-xs sm:text-sm font-black text-[#071E41] uppercase tracking-wide">
+                Apto
+              </span>
+              <span className="w-2.5 h-2.5 bg-emerald-600" />
             </div>
-            <span className="text-[10px] text-slate-500 leading-tight">
-              UFPE • 60h • Nota 8.5
+            <span className="text-[11px] text-slate-600 font-semibold leading-tight">
+              UFPE • CH 60h • Nota 8.5
             </span>
           </button>
 
@@ -409,19 +412,19 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => loadExample("ch_menor")}
-            className={`p-2.5 rounded-lg border text-left transition flex flex-col justify-between cursor-pointer ${
+            className={`p-3 border-2 text-left transition flex flex-col justify-between cursor-pointer rounded-none ${
               activeExample === "ch_menor"
-                ? "bg-[#e8f0fe] border-[#1351B4] ring-2 ring-[#1351B4]/20"
-                : "bg-[#F8F8F8] hover:bg-slate-100 border-slate-200 hover:border-[#1351B4]"
+                ? "bg-[#e8f0fe] border-[#1351B4]"
+                : "bg-[#F8F8F8] hover:bg-white border-slate-300 hover:border-[#1351B4]"
             }`}
           >
             <div className="flex items-center justify-between w-full mb-1">
-              <span className="text-xs font-bold text-[#071E41]">
+              <span className="text-xs sm:text-sm font-black text-[#071E41] uppercase tracking-wide">
                 Inapto por Carga Horária
               </span>
-              <span className="w-2 h-2 rounded-full bg-red-600" />
+              <span className="w-2.5 h-2.5 bg-red-600" />
             </div>
-            <span className="text-[10px] text-slate-500 leading-tight">
+            <span className="text-[11px] text-slate-600 font-semibold leading-tight">
               CH 45h &lt; 60h da UFRPE
             </span>
           </button>
@@ -430,19 +433,19 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => loadExample("nota_baixa")}
-            className={`p-2.5 rounded-lg border text-left transition flex flex-col justify-between cursor-pointer ${
+            className={`p-3 border-2 text-left transition flex flex-col justify-between cursor-pointer rounded-none ${
               activeExample === "nota_baixa"
-                ? "bg-[#e8f0fe] border-[#1351B4] ring-2 ring-[#1351B4]/20"
-                : "bg-[#F8F8F8] hover:bg-slate-100 border-slate-200 hover:border-[#1351B4]"
+                ? "bg-[#e8f0fe] border-[#1351B4]"
+                : "bg-[#F8F8F8] hover:bg-white border-slate-300 hover:border-[#1351B4]"
             }`}
           >
             <div className="flex items-center justify-between w-full mb-1">
-              <span className="text-xs font-bold text-[#071E41]">
+              <span className="text-xs sm:text-sm font-black text-[#071E41] uppercase tracking-wide">
                 Inapto por Nota
               </span>
-              <span className="w-2 h-2 rounded-full bg-red-600" />
+              <span className="w-2.5 h-2.5 bg-red-600" />
             </div>
-            <span className="text-[10px] text-slate-500 leading-tight">
+            <span className="text-[11px] text-slate-600 font-semibold leading-tight">
               Nota 5.5 &lt; 7.0 mínima
             </span>
           </button>
@@ -451,47 +454,47 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => loadExample("ementa_invalida")}
-            className={`p-2.5 rounded-lg border text-left transition flex flex-col justify-between cursor-pointer ${
+            className={`p-3 border-2 text-left transition flex flex-col justify-between cursor-pointer rounded-none ${
               activeExample === "ementa_invalida"
-                ? "bg-[#e8f0fe] border-[#1351B4] ring-2 ring-[#1351B4]/20"
-                : "bg-[#F8F8F8] hover:bg-slate-100 border-slate-200 hover:border-[#1351B4]"
+                ? "bg-[#e8f0fe] border-[#1351B4]"
+                : "bg-[#F8F8F8] hover:bg-white border-slate-300 hover:border-[#1351B4]"
             }`}
           >
             <div className="flex items-center justify-between w-full mb-1">
-              <span className="text-xs font-bold text-[#071E41]">
+              <span className="text-xs sm:text-sm font-black text-[#071E41] uppercase tracking-wide">
                 Inapto por Ementa
               </span>
-              <span className="w-2 h-2 rounded-full bg-red-600" />
+              <span className="w-2.5 h-2.5 bg-red-600" />
             </div>
-            <span className="text-[10px] text-slate-500 leading-tight">
+            <span className="text-[11px] text-slate-600 font-semibold leading-tight">
               Informática vs Programação
             </span>
           </button>
         </div>
       </div>
 
-      {/* Formulário Principal */}
-      <div className="space-y-5 sm:space-y-6">
-        {/* ======================================================== */}
-        {/* BLOCO 1: DISCIPLINA A SER DISPENSADA                      */}
-        {/* ======================================================== */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <div className="w-7 h-7 rounded-lg bg-[#071E41] text-white flex items-center justify-center font-bold text-xs shrink-0">
-              1
-            </div>
-            <h2 className="font-bold text-[#071E41] text-sm sm:text-base">
+      {/* ======================================================== */}
+      {/* FORMULÁRIO PRINCIPAL EM PAINÉIS INSTITUCIONAIS           */}
+      {/* ======================================================== */}
+      <div className="space-y-6">
+        {/* BLOCO 1: DISCIPLINA A SER DISPENSADA */}
+        <div className="bg-white border-t-4 border-[#1351B4] border-x-2 border-b-2 border-slate-300 p-4 sm:p-6 shadow-xs space-y-5">
+          <div className="flex items-center gap-3 pb-3 border-b-2 border-slate-200">
+            <span className="px-3 py-1 bg-[#071E41] text-white font-black text-xs uppercase tracking-wider">
+              Passo 1
+            </span>
+            <h3 className="font-black text-[#071E41] text-base sm:text-lg uppercase tracking-wide">
               Disciplina a ser dispensada
-            </h2>
+            </h3>
           </div>
 
           {loadingCourses ? (
-            <div className="py-6 text-center text-xs text-slate-500">
+            <div className="py-8 text-center text-xs font-semibold text-slate-500 uppercase">
               Carregando dados curriculares da UFRPE...
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-              {/* Busca de Curso com Tooltip BSI e ADM */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+              {/* Busca do Curso com Tooltip */}
               <SearchableSelect
                 label="Curso da UFRPE"
                 placeholder="Selecione ou busque o curso..."
@@ -501,21 +504,21 @@ export default function HomePage() {
                 onChange={handleCourseChange}
                 infoTooltip={
                   <InfoTooltip title="Abrangência de Cursos" align="left">
-                    <p className="text-slate-700">
+                    <p className="text-slate-800">
                       Por enquanto, o sistema abrange apenas as disciplinas dos cursos de{" "}
                       <strong className="text-[#071E41]">Sistemas de Informação (BSI)</strong> e{" "}
                       <strong className="text-[#071E41]">Administração (ADM)</strong> da UFRPE.
                     </p>
                     <p className="text-slate-500 text-[11px] mt-1">
-                      Outros cursos da universidade serão integrados em atualizações futuras.
+                      Outros cursos da universidade serão integrados progressivamente.
                     </p>
                   </InfoTooltip>
                 }
               />
 
-              {/* Busca da Disciplina com filtro em tempo real */}
+              {/* Busca da Disciplina */}
               <SearchableSelect
-                label="Disciplina a Dispensar"
+                label="Disciplina da UFRPE a Dispensar"
                 placeholder="Selecione ou busque a disciplina..."
                 searchPlaceholder="Digite o código ou nome (ex: 0-3, Programação)..."
                 options={subjectOptions}
@@ -527,44 +530,42 @@ export default function HomePage() {
 
           {/* Visualizador da Ementa UFRPE */}
           {currentSubject && (
-            <div className="bg-[#F8F8F8] rounded-xl p-3.5 sm:p-4 border border-slate-200 space-y-2">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                <span className="text-xs font-bold text-[#071E41] uppercase tracking-wide">
+            <div className="border-l-4 border-[#1351B4] border-y border-r border-slate-300 bg-[#F8F8F8] p-4 sm:p-5 space-y-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span className="text-xs sm:text-sm font-black text-[#071E41] uppercase tracking-wide">
                   Ementa Oficial no PPC da UFRPE
                 </span>
-                <span className="px-2.5 py-1 rounded bg-[#e8f0fe] text-[#1351B4] font-bold text-xs border border-[#1351B4]/20 self-start sm:self-auto">
-                  Carga Horária Obrigatória: {currentSubject.workloadHours}h
+                <span className="px-3 py-1 bg-[#071E41] text-white font-extrabold text-xs uppercase tracking-wider self-start sm:self-auto">
+                  Carga Horária Exigida: {currentSubject.workloadHours}h
                 </span>
               </div>
-              <p className="text-xs text-slate-700 leading-relaxed italic bg-white p-3 rounded-lg border border-slate-200">
+              <p className="text-xs sm:text-sm text-slate-800 leading-relaxed italic bg-white p-3.5 border border-slate-300">
                 &ldquo;{currentSubject.syllabus}&rdquo;
               </p>
             </div>
           )}
         </div>
 
-        {/* ======================================================== */}
-        {/* BLOCO 2: DISCIPLINA CURSADA                              */}
-        {/* ======================================================== */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4 sm:space-y-5">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <div className="w-7 h-7 rounded-lg bg-[#071E41] text-white flex items-center justify-center font-bold text-xs shrink-0">
-              2
-            </div>
-            <h2 className="font-bold text-[#071E41] text-sm sm:text-base">
+        {/* BLOCO 2: DISCIPLINA CURSADA */}
+        <div className="bg-white border-t-4 border-[#1351B4] border-x-2 border-b-2 border-slate-300 p-4 sm:p-6 shadow-xs space-y-5">
+          <div className="flex items-center gap-3 pb-3 border-b-2 border-slate-200">
+            <span className="px-3 py-1 bg-[#071E41] text-white font-black text-xs uppercase tracking-wider">
+              Passo 2
+            </span>
+            <h3 className="font-black text-[#071E41] text-base sm:text-lg uppercase tracking-wide">
               Disciplina Cursada
-            </h2>
+            </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <div>
-              <label className="block text-xs font-bold text-[#071E41] mb-1">
+              <label className="block text-xs sm:text-sm font-extrabold text-[#071E41] uppercase tracking-wide mb-1.5">
                 Instituição de Origem *
               </label>
               <input
                 type="text"
                 placeholder="Ex: UFPE, IFPE, UPE, UNICAP"
-                className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:border-[#1351B4]"
+                className="w-full px-3.5 py-2.5 text-xs sm:text-sm border-2 border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:outline-none focus:border-[#1351B4] focus:ring-1 focus:ring-[#1351B4]"
                 value={externalSubject.sourceInstitution}
                 onChange={(e) =>
                   setExternalSubject({ ...externalSubject, sourceInstitution: e.target.value })
@@ -573,13 +574,13 @@ export default function HomePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#071E41] mb-1">
+              <label className="block text-xs sm:text-sm font-extrabold text-[#071E41] uppercase tracking-wide mb-1.5">
                 Curso de Origem
               </label>
               <input
                 type="text"
                 placeholder="Ex: Ciência da Computação, Engenharia de Software"
-                className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:border-[#1351B4]"
+                className="w-full px-3.5 py-2.5 text-xs sm:text-sm border-2 border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:outline-none focus:border-[#1351B4] focus:ring-1 focus:ring-[#1351B4]"
                 value={externalSubject.sourceCourse}
                 onChange={(e) =>
                   setExternalSubject({ ...externalSubject, sourceCourse: e.target.value })
@@ -588,13 +589,13 @@ export default function HomePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#071E41] mb-1">
+              <label className="block text-xs sm:text-sm font-extrabold text-[#071E41] uppercase tracking-wide mb-1.5">
                 Nome da Disciplina Cursada *
               </label>
               <input
                 type="text"
                 placeholder="Ex: Algoritmos e Programação de Computadores"
-                className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:border-[#1351B4]"
+                className="w-full px-3.5 py-2.5 text-xs sm:text-sm border-2 border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:outline-none focus:border-[#1351B4] focus:ring-1 focus:ring-[#1351B4]"
                 value={externalSubject.name}
                 onChange={(e) =>
                   setExternalSubject({ ...externalSubject, name: e.target.value })
@@ -602,15 +603,15 @@ export default function HomePage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#071E41] mb-1">
+                <label className="block text-xs sm:text-sm font-extrabold text-[#071E41] uppercase tracking-wide mb-1.5">
                   Carga Horária (h) *
                 </label>
                 <input
                   type="number"
                   placeholder="Ex: 60"
-                  className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 font-semibold focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:border-[#1351B4]"
+                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm border-2 border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-bold focus:outline-none focus:border-[#1351B4] focus:ring-1 focus:ring-[#1351B4]"
                   value={externalSubject.workloadHours}
                   onChange={(e) =>
                     setExternalSubject({ ...externalSubject, workloadHours: e.target.value })
@@ -619,14 +620,14 @@ export default function HomePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#071E41] mb-1">
+                <label className="block text-xs sm:text-sm font-extrabold text-[#071E41] uppercase tracking-wide mb-1.5">
                   Nota Final
                 </label>
                 <input
                   type="number"
                   step="0.1"
                   placeholder="Ex: 8.5"
-                  className="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 font-semibold focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:border-[#1351B4]"
+                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm border-2 border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-bold focus:outline-none focus:border-[#1351B4] focus:ring-1 focus:ring-[#1351B4]"
                   value={externalSubject.finalGrade}
                   onChange={(e) =>
                     setExternalSubject({ ...externalSubject, finalGrade: e.target.value })
@@ -638,17 +639,17 @@ export default function HomePage() {
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-bold text-[#071E41]">
+              <label className="block text-xs sm:text-sm font-extrabold text-[#071E41] uppercase tracking-wide">
                 Ementa / Conteúdo Programático Cursado *
               </label>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-slate-500 font-semibold uppercase">
                 Cole o texto do programa oficial
               </span>
             </div>
             <textarea
-              rows={4}
+              rows={5}
               placeholder="Cole aqui os tópicos, objetivos e conteúdo programático da disciplina cursada..."
-              className="w-full p-3 text-xs sm:text-sm border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1351B4] focus:border-[#1351B4] leading-relaxed"
+              className="w-full p-3.5 text-xs sm:text-sm border-2 border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:outline-none focus:border-[#1351B4] focus:ring-1 focus:ring-[#1351B4] leading-relaxed"
               value={externalSubject.syllabus}
               onChange={(e) =>
                 setExternalSubject({ ...externalSubject, syllabus: e.target.value })
@@ -659,10 +660,10 @@ export default function HomePage() {
           {/* Alerta de Carga Horária Dinâmico */}
           {currentSubject && externalSubject.workloadHours && (
             <div
-              className={`p-3 sm:p-3.5 rounded-lg text-xs font-medium flex items-start sm:items-center gap-2.5 border ${
+              className={`p-4 border-l-4 flex items-start sm:items-center gap-3 ${
                 Number(externalSubject.workloadHours) >= currentSubject.workloadHours
-                  ? "bg-emerald-50 text-emerald-950 border-emerald-300"
-                  : "bg-red-50 text-red-950 border-red-300"
+                  ? "bg-emerald-50 text-emerald-950 border-emerald-600"
+                  : "bg-red-50 text-red-950 border-red-600"
               }`}
             >
               {Number(externalSubject.workloadHours) >= currentSubject.workloadHours ? (
@@ -670,10 +671,10 @@ export default function HomePage() {
               ) : (
                 <AlertTriangle className="w-5 h-5 text-red-700 shrink-0 mt-0.5 sm:mt-0" />
               )}
-              <div className="leading-relaxed">
-                <strong>Carga Horária:</strong> Você informou{" "}
-                <span className="font-bold underline">{externalSubject.workloadHours}h</span> contra{" "}
-                <span className="font-bold">{currentSubject.workloadHours}h</span> exigidas pela UFRPE.{" "}
+              <div className="text-xs sm:text-sm leading-relaxed">
+                <strong className="uppercase">Carga Horária:</strong> Você informou{" "}
+                <span className="font-black underline">{externalSubject.workloadHours}h</span> contra{" "}
+                <span className="font-black">{currentSubject.workloadHours}h</span> exigidas pela UFRPE.{" "}
                 {Number(externalSubject.workloadHours) >= currentSubject.workloadHours ? (
                   <span className="text-emerald-800 font-bold block sm:inline">
                     Atende à exigência da Rural (CH igual ou superior).
@@ -689,18 +690,18 @@ export default function HomePage() {
 
           {/* Alerta de Nota Dinâmico */}
           {externalSubject.finalGrade && Number(externalSubject.finalGrade) < 7.0 && (
-            <div className="p-3 sm:p-3.5 rounded-lg text-xs font-medium flex items-start sm:items-center gap-2.5 border bg-red-50 text-red-950 border-red-300">
+            <div className="p-4 border-l-4 border-red-600 bg-red-50 text-red-950 flex items-start sm:items-center gap-3">
               <AlertTriangle className="w-5 h-5 text-red-700 shrink-0 mt-0.5 sm:mt-0" />
-              <div className="leading-relaxed">
-                <strong>Nota Final:</strong> Você informou nota{" "}
-                <span className="font-bold underline">{externalSubject.finalGrade}</span>. A UFRPE exige nota final igual ou superior a 7,0 para aprovação do pedido de dispensa.
+              <div className="text-xs sm:text-sm leading-relaxed">
+                <strong className="uppercase">Nota de Aproveitamento:</strong> Você informou nota{" "}
+                <span className="font-black underline">{externalSubject.finalGrade}</span>. A UFRPE exige nota mínima de 7,0 para aprovação do pedido de dispensa.
               </div>
             </div>
           )}
 
           {analysisError && (
-            <div className="p-3 bg-red-50 text-red-900 rounded-lg text-xs border border-red-300 flex items-center gap-2 font-medium">
-              <XCircle className="w-4 h-4 shrink-0 text-red-700" />
+            <div className="p-4 bg-red-50 text-red-900 border-l-4 border-red-600 flex items-center gap-2 text-xs sm:text-sm font-bold">
+              <XCircle className="w-5 h-5 shrink-0 text-red-700" />
               <span>{analysisError}</span>
             </div>
           )}
@@ -710,64 +711,64 @@ export default function HomePage() {
             type="button"
             disabled={isAnalyzing}
             onClick={handleAnalyze}
-            className={`w-full py-3.5 px-4 sm:px-6 rounded-xl font-bold text-sm sm:text-base text-white flex items-center justify-center gap-2 shadow-xs transition ${
+            className={`w-full py-4 px-6 rounded-none font-black text-sm sm:text-base text-white uppercase tracking-wider flex items-center justify-center gap-2.5 transition shadow-xs ${
               isAnalyzing
                 ? "bg-[#071E41] opacity-90 cursor-wait"
-                : "bg-[#1351B4] hover:bg-[#0e3f8c] cursor-pointer"
+                : "bg-[#1351B4] hover:bg-[#071E41] cursor-pointer"
             }`}
           >
-            <Sparkles className="w-5 h-5 text-white/90 shrink-0" />
+            <Sparkles className="w-5 h-5 text-white shrink-0" />
             <span>Analisar Viabilidade com IA</span>
-            <ArrowRight className="w-4 h-4 shrink-0" />
+            <ArrowRight className="w-5 h-5 shrink-0" />
           </button>
         </div>
       </div>
 
       {/* ======================================================== */}
-      {/* MODAL DE RESULTADO DA IA (TOTALMENTE RESPONSIVO)         */}
+      {/* MODAL DE RESULTADO DA IA (PAINEL OFICIAL RETANGULAR)     */}
       {/* ======================================================== */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/70 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto sm:my-8 max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/70 backdrop-blur-xs overflow-y-auto">
+          <div className="bg-white rounded-none max-w-3xl w-full border-2 border-[#071E41] shadow-2xl overflow-hidden my-auto sm:my-8 max-h-[94vh] flex flex-col animate-in fade-in zoom-in-95 duration-150">
             {/* Modal Header */}
-            <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#071E41] text-white flex items-center justify-between border-b border-white/10 shrink-0">
-              <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="px-5 py-4 bg-[#071E41] text-white flex items-center justify-between border-b-2 border-[#1351B4] shrink-0">
+              <div className="flex items-center gap-2.5">
                 <Sparkles className="w-5 h-5 text-[#1351B4] shrink-0" />
-                <h3 className="font-bold text-white text-sm sm:text-base truncate">
+                <h3 className="font-black text-white text-base sm:text-lg uppercase tracking-wide truncate">
                   Parecer Técnico de Dispensa
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-white/70 hover:text-white p-1 rounded-lg transition cursor-pointer"
+                className="text-white hover:text-slate-300 p-1 rounded-none transition cursor-pointer"
                 aria-label="Fechar modal"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Modal Body (Scrollable) */}
-            <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto flex-1">
-              {/* Estado de Carregamento */}
+            {/* Modal Body */}
+            <div className="p-5 sm:p-7 space-y-6 overflow-y-auto flex-1">
+              {/* Carregamento */}
               {isAnalyzing && (
-                <div className="py-10 sm:py-16 px-4 text-center space-y-4">
-                  <div className="w-12 h-12 border-4 border-[#1351B4] border-t-transparent rounded-full animate-spin mx-auto" />
+                <div className="py-12 sm:py-20 px-4 text-center space-y-4">
+                  <div className="w-12 h-12 border-4 border-[#1351B4] border-t-transparent animate-spin mx-auto" />
                   <div className="space-y-1">
-                    <p className="text-base font-bold text-[#071E41]">
-                      Avaliando ementa com inteligência computacional...
+                    <p className="text-base font-black text-[#071E41] uppercase tracking-wide">
+                      Avaliando equivalência curricular com IA...
                     </p>
-                    <p className="text-xs text-slate-600 max-w-sm mx-auto">
-                      Realizando leitura semântica detalhada, conferindo regras de carga horária e tópicos do PPC da UFRPE.
+                    <p className="text-xs text-slate-600 max-w-md mx-auto">
+                      Realizando leitura semântica comparativa com as ementas oficiais do PPC da UFRPE.
                     </p>
                   </div>
                 </div>
               )}
 
-              {/* Erro na análise */}
+              {/* Erro */}
               {!isAnalyzing && analysisError && (
-                <div className="p-4 bg-red-50 text-red-900 rounded-xl border border-red-300 space-y-2">
-                  <div className="flex items-center gap-2 font-bold text-sm">
+                <div className="p-4 bg-red-50 text-red-900 border-l-4 border-red-600 space-y-1">
+                  <div className="flex items-center gap-2 font-black text-sm uppercase">
                     <XCircle className="w-5 h-5 text-red-600 shrink-0" />
                     <span>Erro ao processar análise</span>
                   </div>
@@ -775,28 +776,28 @@ export default function HomePage() {
                 </div>
               )}
 
-              {/* Resultado Completo */}
+              {/* Resultado */}
               {!isAnalyzing && analysisResult && (
-                <div className="space-y-5 sm:space-y-6">
+                <div className="space-y-6">
                   {/* Banner de Veredito */}
                   <div
-                    className={`p-4 sm:p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    className={`p-4 sm:p-5 border-l-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                       analysisResult.verdict === "APTO"
-                        ? "bg-emerald-50 border-emerald-300 text-emerald-950"
-                        : "bg-red-50 border-red-300 text-red-950"
+                        ? "bg-emerald-50 border-emerald-600 text-emerald-950"
+                        : "bg-red-50 border-red-600 text-red-950"
                     }`}
                   >
-                    <div className="flex items-center gap-3 sm:gap-3.5">
+                    <div className="flex items-center gap-3.5">
                       {analysisResult.verdict === "APTO" ? (
                         <CheckCircle2 className="w-9 h-9 sm:w-10 sm:h-10 text-emerald-700 shrink-0" />
                       ) : (
                         <XCircle className="w-9 h-9 sm:w-10 sm:h-10 text-red-700 shrink-0" />
                       )}
                       <div>
-                        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider block text-slate-700">
-                          Veredito Regulamentar
+                        <span className="text-[11px] font-black uppercase tracking-wider block text-slate-700">
+                          Veredito Regulamentar da Análise
                         </span>
-                        <h4 className="text-lg sm:text-xl font-black">
+                        <h4 className="text-lg sm:text-xl font-black uppercase tracking-tight">
                           {analysisResult.verdict === "APTO"
                             ? "APTO À DISPENSA"
                             : "INAPTO À DISPENSA"}
@@ -805,7 +806,7 @@ export default function HomePage() {
                     </div>
 
                     <span
-                      className={`text-xs px-3 py-1.5 rounded-full font-extrabold uppercase tracking-wide self-start sm:self-auto ${
+                      className={`text-xs px-3.5 py-1.5 font-black uppercase tracking-wider self-start sm:self-auto ${
                         analysisResult.verdict === "APTO"
                           ? "bg-emerald-200 text-emerald-950"
                           : "bg-red-200 text-red-950"
@@ -815,14 +816,14 @@ export default function HomePage() {
                     </span>
                   </div>
 
-                  {/* 3 Cartões de Métricas (Responsivos) */}
-                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                    <div className="bg-[#F8F8F8] p-2.5 sm:p-3 rounded-xl border border-slate-200 text-center space-y-1">
-                      <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-700 block truncate">
+                  {/* 3 Cartões de Métricas (Tabela Oficial) */}
+                  <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+                    <div className="bg-[#F8F8F8] p-3 sm:p-4 border-2 border-slate-300 text-center space-y-1">
+                      <span className="text-[10px] sm:text-xs uppercase font-black text-[#071E41] block truncate">
                         Carga Horária
                       </span>
                       <span
-                        className={`text-base sm:text-xl font-black block ${
+                        className={`text-lg sm:text-2xl font-black block ${
                           analysisResult.passedWorkloadRequirement
                             ? "text-emerald-700"
                             : "text-red-700"
@@ -831,7 +832,7 @@ export default function HomePage() {
                         {analysisResult.workloadPercentage}%
                       </span>
                       <span
-                        className={`text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full inline-block truncate max-w-full ${
+                        className={`text-[10px] sm:text-xs font-bold px-2 py-0.5 inline-block uppercase truncate max-w-full ${
                           analysisResult.passedWorkloadRequirement
                             ? "bg-emerald-100 text-emerald-900"
                             : "bg-red-100 text-red-900"
@@ -841,12 +842,12 @@ export default function HomePage() {
                       </span>
                     </div>
 
-                    <div className="bg-[#F8F8F8] p-2.5 sm:p-3 rounded-xl border border-slate-200 text-center space-y-1">
-                      <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-700 block truncate">
+                    <div className="bg-[#F8F8F8] p-3 sm:p-4 border-2 border-slate-300 text-center space-y-1">
+                      <span className="text-[10px] sm:text-xs uppercase font-black text-[#071E41] block truncate">
                         Ementa
                       </span>
                       <span
-                        className={`text-base sm:text-xl font-black block ${
+                        className={`text-lg sm:text-2xl font-black block ${
                           analysisResult.passedSyllabusRequirement
                             ? "text-emerald-700"
                             : "text-red-700"
@@ -855,7 +856,7 @@ export default function HomePage() {
                         {analysisResult.syllabusPercentage}%
                       </span>
                       <span
-                        className={`text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full inline-block truncate max-w-full ${
+                        className={`text-[10px] sm:text-xs font-bold px-2 py-0.5 inline-block uppercase truncate max-w-full ${
                           analysisResult.passedSyllabusRequirement
                             ? "bg-emerald-100 text-emerald-900"
                             : "bg-red-100 text-red-900"
@@ -865,12 +866,12 @@ export default function HomePage() {
                       </span>
                     </div>
 
-                    <div className="bg-[#F8F8F8] p-2.5 sm:p-3 rounded-xl border border-slate-200 text-center space-y-1">
-                      <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-700 block truncate">
+                    <div className="bg-[#F8F8F8] p-3 sm:p-4 border-2 border-slate-300 text-center space-y-1">
+                      <span className="text-[10px] sm:text-xs uppercase font-black text-[#071E41] block truncate">
                         Nota
                       </span>
                       <span
-                        className={`text-base sm:text-xl font-black block ${
+                        className={`text-lg sm:text-2xl font-black block ${
                           analysisResult.passedGradeRequirement
                             ? "text-emerald-700"
                             : "text-red-700"
@@ -879,7 +880,7 @@ export default function HomePage() {
                         {analysisResult.passedGradeRequirement ? "Aprovado" : "Reprovado"}
                       </span>
                       <span
-                        className={`text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full inline-block truncate max-w-full ${
+                        className={`text-[10px] sm:text-xs font-bold px-2 py-0.5 inline-block uppercase truncate max-w-full ${
                           analysisResult.passedGradeRequirement
                             ? "bg-emerald-100 text-emerald-900"
                             : "bg-red-100 text-red-900"
@@ -891,18 +892,18 @@ export default function HomePage() {
                   </div>
 
                   {/* Tópicos Identificados */}
-                  <div className="space-y-3 bg-[#F8F8F8] p-3.5 sm:p-4 rounded-xl border border-slate-200">
+                  <div className="space-y-3 bg-[#F8F8F8] p-4 border-2 border-slate-300">
                     {analysisResult.topicsMatched.length > 0 && (
                       <div>
-                        <span className="text-xs font-bold text-[#071E41] flex items-center gap-1 mb-1.5">
-                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span className="text-xs font-black text-[#071E41] uppercase tracking-wide flex items-center gap-1.5 mb-2">
+                          <Check className="w-4 h-4 text-emerald-700 shrink-0 stroke-[3]" />
                           Conteúdos Contemplados:
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {analysisResult.topicsMatched.map((topic, i) => (
                             <span
                               key={i}
-                              className="bg-emerald-100 text-emerald-950 font-medium border border-emerald-300 px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs"
+                              className="bg-emerald-100 text-emerald-950 font-bold border border-emerald-300 px-2.5 py-1 text-xs"
                             >
                               {topic}
                             </span>
@@ -913,15 +914,15 @@ export default function HomePage() {
 
                     {analysisResult.topicsMissing.length > 0 && (
                       <div>
-                        <span className="text-xs font-bold text-[#071E41] flex items-center gap-1 mb-1.5">
-                          <X className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                        <span className="text-xs font-black text-[#071E41] uppercase tracking-wide flex items-center gap-1.5 mb-2">
+                          <X className="w-4 h-4 text-red-700 shrink-0 stroke-[3]" />
                           Conteúdos Faltantes da UFRPE:
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {analysisResult.topicsMissing.map((topic, i) => (
                             <span
                               key={i}
-                              className="bg-red-100 text-red-950 font-medium border border-red-300 px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs"
+                              className="bg-red-100 text-red-950 font-bold border border-red-300 px-2.5 py-1 text-xs"
                             >
                               {topic}
                             </span>
@@ -932,32 +933,32 @@ export default function HomePage() {
                   </div>
 
                   {/* Parecer Acadêmico Formal */}
-                  <div className="bg-[#F8F8F8] p-3.5 sm:p-4 rounded-xl border border-slate-200 space-y-2">
-                    <span className="text-xs font-bold text-[#071E41] flex items-center gap-1.5 uppercase tracking-wide">
+                  <div className="border-l-4 border-[#1351B4] bg-[#F8F8F8] p-4 border-y border-r border-slate-300 space-y-2">
+                    <span className="text-xs sm:text-sm font-black text-[#071E41] flex items-center gap-1.5 uppercase tracking-wide">
                       <FileText className="w-4 h-4 text-[#1351B4] shrink-0" />
                       Parecer Consolidado da Avaliação:
                     </span>
-                    <p className="text-xs text-slate-800 leading-relaxed italic bg-white p-3 sm:p-3.5 rounded-lg border border-slate-200 whitespace-pre-line">
+                    <p className="text-xs sm:text-sm text-slate-800 leading-relaxed italic bg-white p-3.5 border border-slate-300 whitespace-pre-line">
                       &ldquo;{analysisResult.reasoning}&rdquo;
                     </p>
                   </div>
 
-                  {/* Formulário para Oficializar e Salvar */}
-                  <div className="p-3.5 sm:p-4 bg-[#F8F8F8] rounded-xl border border-slate-200 space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                      <h4 className="text-xs font-bold text-[#071E41] uppercase tracking-wide">
+                  {/* Oficializar Simulação */}
+                  <div className="p-4 sm:p-5 bg-[#F8F8F8] border-2 border-slate-300 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-2 border-b border-slate-300">
+                      <h4 className="text-xs sm:text-sm font-black text-[#071E41] uppercase tracking-wide">
                         Oficializar Simulação
                       </h4>
-                      <span className="text-[11px] text-slate-500">
-                        Opcional para protocolo
+                      <span className="text-[11px] text-slate-500 font-semibold uppercase">
+                        Opcional para protocolo acadêmico
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <input
                         type="text"
                         placeholder="Nome Completo do Aluno *"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:ring-2 focus:ring-[#1351B4] focus:outline-none"
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:border-[#1351B4] focus:outline-none"
                         value={studentData.name}
                         onChange={(e) =>
                           setStudentData({ ...studentData, name: e.target.value })
@@ -966,7 +967,7 @@ export default function HomePage() {
                       <input
                         type="text"
                         placeholder="CPF *"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:ring-2 focus:ring-[#1351B4] focus:outline-none"
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:border-[#1351B4] focus:outline-none"
                         value={studentData.cpf}
                         onChange={(e) =>
                           setStudentData({ ...studentData, cpf: e.target.value })
@@ -975,7 +976,7 @@ export default function HomePage() {
                       <input
                         type="text"
                         placeholder="Matrícula UFRPE"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:ring-2 focus:ring-[#1351B4] focus:outline-none"
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:border-[#1351B4] focus:outline-none"
                         value={studentData.enrollmentNumber}
                         onChange={(e) =>
                           setStudentData({ ...studentData, enrollmentNumber: e.target.value })
@@ -984,7 +985,7 @@ export default function HomePage() {
                       <input
                         type="text"
                         placeholder="Telefone de Contato"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:ring-2 focus:ring-[#1351B4] focus:outline-none"
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:border-[#1351B4] focus:outline-none"
                         value={studentData.phone}
                         onChange={(e) =>
                           setStudentData({ ...studentData, phone: e.target.value })
@@ -993,7 +994,7 @@ export default function HomePage() {
                     </div>
 
                     {savedSuccess ? (
-                      <div className="p-3 bg-emerald-100 text-emerald-950 rounded-lg text-xs font-bold border border-emerald-300 flex items-center gap-2">
+                      <div className="p-3 bg-emerald-100 text-emerald-950 text-xs font-bold border border-emerald-400 flex items-center gap-2">
                         <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
                         <span>Requerimento registrado com sucesso! Protocolo #{savedRequestId}</span>
                       </div>
@@ -1002,7 +1003,7 @@ export default function HomePage() {
                         type="button"
                         disabled={isSaving}
                         onClick={handleSave}
-                        className="w-full py-2.5 px-4 bg-[#071E41] hover:bg-[#041228] text-white rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+                        className="w-full py-3 px-4 bg-[#071E41] hover:bg-[#041228] text-white text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer"
                       >
                         {isSaving ? (
                           <span>Salvando requerimento...</span>
@@ -1016,21 +1017,21 @@ export default function HomePage() {
                     )}
 
                     {/* Botão de Download do PDF Oficial da UFRPE */}
-                    <div className="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                    <div className="pt-3 border-t-2 border-slate-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                       <div className="text-left">
-                        <span className="text-xs font-bold text-[#071E41] block">
+                        <span className="text-xs font-black text-[#071E41] uppercase tracking-wide block">
                           Formulário Oficial de Dispensa
                         </span>
-                        <span className="text-[11px] text-slate-500 block">
+                        <span className="text-[11px] text-slate-600 block">
                           Baixe o documento padrão para preenchimento e formalização do processo na UFRPE.
                         </span>
                       </div>
                       <a
                         href="/dispensa-de-disciplina-ufrpe.pdf"
                         download="DISPENSA DE DISCIPLINA - UFRPE.pdf"
-                        className="px-3.5 py-2 bg-white hover:bg-[#e8f0fe] text-[#1351B4] border border-[#1351B4] rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0 shadow-xs cursor-pointer"
+                        className="px-4 py-2.5 bg-white hover:bg-[#e8f0fe] text-[#1351B4] border-2 border-[#1351B4] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shrink-0 cursor-pointer"
                       >
-                        <Download className="w-4 h-4" />
+                        <Download className="w-4 h-4 stroke-[2.5]" />
                         <span>Baixar PDF de Dispensa</span>
                       </a>
                     </div>
@@ -1040,14 +1041,14 @@ export default function HomePage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="px-4 sm:px-6 py-3 bg-[#F8F8F8] border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
-              <span className="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
+            <div className="px-5 py-3 bg-[#F1F5F9] border-t-2 border-slate-300 flex items-center justify-between gap-2 shrink-0">
+              <span className="text-xs text-slate-600 font-bold uppercase tracking-wide truncate">
                 UFRPE • Pró-Reitoria de Ensino
               </span>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-1.5 sm:py-2 bg-white hover:bg-slate-50 text-[#071E41] border border-slate-300 rounded-lg text-xs font-bold transition cursor-pointer"
+                className="px-5 py-2 bg-white hover:bg-slate-100 text-[#071E41] border border-slate-300 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
               >
                 Fechar
               </button>
