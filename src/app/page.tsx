@@ -548,13 +548,40 @@ export default function HomePage() {
 
         {/* BLOCO 2: DISCIPLINA CURSADA */}
         <div className="bg-white border-t-4 border-[#1351B4] border-x-2 border-b-2 border-slate-300 p-4 sm:p-6 shadow-xs space-y-5">
-          <div className="flex items-center gap-3 pb-3 border-b-2 border-slate-200">
-            <span className="px-3 py-1 bg-[#071E41] text-white font-black text-xs uppercase tracking-wider">
-              Passo 2
-            </span>
-            <h3 className="font-black text-[#071E41] text-base sm:text-lg uppercase tracking-wide">
-              Disciplina Cursada
-            </h3>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-slate-200">
+            <div className="flex items-center gap-3">
+              <span className="px-3 py-1 bg-[#071E41] text-white font-black text-xs uppercase tracking-wider">
+                Passo 2
+              </span>
+              <h3 className="font-black text-[#071E41] text-base sm:text-lg uppercase tracking-wide">
+                Disciplina Cursada
+              </h3>
+            </div>
+
+            {/* Opção para baixar o DOC de solicitação com tooltip explicativo */}
+            <div className="flex items-center gap-2 self-start sm:self-auto">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-black text-[#071E41] uppercase tracking-wide hidden lg:inline">
+                  Solicitação de Documentos:
+                </span>
+                <InfoTooltip title="Requerimento para Faculdade de Origem (.doc)" align="right">
+                  <p className="text-slate-800 font-semibold mb-1">
+                    Documento para envio à sua faculdade anterior
+                  </p>
+                  <p className="text-slate-600 leading-relaxed">
+                    Utilize este modelo editável (.doc) para solicitar à instituição onde você cursou a disciplina anteriormente a emissão oficial do histórico escolar autenticado e das ementas/programas carimbados, necessários para comprovar o pedido de dispensa na UFRPE.
+                  </p>
+                </InfoTooltip>
+              </div>
+              <a
+                href="/solicitacao-aproveitamento-disciplina.doc"
+                download="SOLICITACAO DE DOCUMENTOS - APROVEITAMENTO DE DISCIPLINA.doc"
+                className="px-3 py-1.5 bg-[#F8F8F8] hover:bg-[#e8f0fe] text-[#1351B4] border-2 border-[#1351B4] text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>Baixar Modelo (.DOC)</span>
+              </a>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
@@ -1016,24 +1043,61 @@ export default function HomePage() {
                       </button>
                     )}
 
-                    {/* Botão de Download do PDF Oficial da UFRPE */}
-                    <div className="pt-3 border-t-2 border-slate-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                      <div className="text-left">
-                        <span className="text-xs font-black text-[#071E41] uppercase tracking-wide block">
-                          Formulário Oficial de Dispensa
-                        </span>
-                        <span className="text-[11px] text-slate-600 block">
-                          Baixe o documento padrão para preenchimento e formalização do processo na UFRPE.
-                        </span>
+                    {/* Documentos Oficiais para Download */}
+                    <div className="pt-3 border-t-2 border-slate-300 space-y-3">
+                      <span className="text-xs font-black text-[#071E41] uppercase tracking-wide block">
+                        Documentos para Formalização do Pedido
+                      </span>
+
+                      {/* 1. Formulário de Dispensa UFRPE (PDF) */}
+                      <div className="p-3 bg-white border border-slate-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                        <div className="text-left">
+                          <span className="text-xs font-bold text-[#071E41] uppercase block">
+                            Formulário Oficial de Dispensa (UFRPE)
+                          </span>
+                          <span className="text-[11px] text-slate-600 block">
+                            Documento oficial para preenchimento e abertura de processo acadêmico na UFRPE.
+                          </span>
+                        </div>
+                        <a
+                          href="/dispensa-de-disciplina-ufrpe.pdf"
+                          download="DISPENSA DE DISCIPLINA - UFRPE.pdf"
+                          className="px-3.5 py-2 bg-white hover:bg-[#e8f0fe] text-[#1351B4] border-2 border-[#1351B4] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shrink-0 cursor-pointer"
+                        >
+                          <Download className="w-4 h-4 stroke-[2.5]" />
+                          <span>Baixar PDF Oficial</span>
+                        </a>
                       </div>
-                      <a
-                        href="/dispensa-de-disciplina-ufrpe.pdf"
-                        download="DISPENSA DE DISCIPLINA - UFRPE.pdf"
-                        className="px-4 py-2.5 bg-white hover:bg-[#e8f0fe] text-[#1351B4] border-2 border-[#1351B4] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shrink-0 cursor-pointer"
-                      >
-                        <Download className="w-4 h-4 stroke-[2.5]" />
-                        <span>Baixar PDF de Dispensa</span>
-                      </a>
+
+                      {/* 2. Requerimento para Faculdade Anterior (DOC) */}
+                      <div className="p-3 bg-white border border-slate-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                        <div className="text-left">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-[#071E41] uppercase block">
+                              Solicitação à Faculdade Anterior (.DOC)
+                            </span>
+                            <InfoTooltip title="Requerimento para Faculdade de Origem (.doc)" align="left">
+                              <p className="text-slate-800 font-semibold mb-1">
+                                Documento para envio à sua faculdade anterior
+                              </p>
+                              <p className="text-slate-600 leading-relaxed">
+                                Modelo de requerimento formal editável para você encaminhar à sua faculdade ou universidade anterior, solicitando a emissão de histórico escolar autenticado e ementas carimbadas para instruir o processo de dispensa na UFRPE.
+                              </p>
+                            </InfoTooltip>
+                          </div>
+                          <span className="text-[11px] text-slate-600 block">
+                            Modelo editável para solicitar histórico e ementas carimbadas na instituição de origem.
+                          </span>
+                        </div>
+                        <a
+                          href="/solicitacao-aproveitamento-disciplina.doc"
+                          download="SOLICITACAO DE DOCUMENTOS - APROVEITAMENTO DE DISCIPLINA.doc"
+                          className="px-3.5 py-2 bg-white hover:bg-[#e8f0fe] text-[#1351B4] border-2 border-[#1351B4] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shrink-0 cursor-pointer"
+                        >
+                          <Download className="w-4 h-4 stroke-[2.5]" />
+                          <span>Baixar Modelo (.DOC)</span>
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </div>
