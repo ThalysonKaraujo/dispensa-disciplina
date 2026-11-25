@@ -700,8 +700,8 @@ export default function HomePage() {
               )}
               <div className="text-xs sm:text-sm leading-relaxed">
                 <strong className="uppercase">Carga Horária:</strong> Você informou{" "}
-                <span className="font-black underline">{externalSubject.workloadHours}h</span> contra{" "}
-                <span className="font-black">{currentSubject.workloadHours}h</span> exigidas pela UFRPE.{" "}
+                <span className="font-black underline">{externalSubject.workloadHours}</span> de{" "}
+                <span className="font-black">{currentSubject.workloadHours} horas</span> exigidas pela UFRPE.{" "}
                 {Number(externalSubject.workloadHours) >= currentSubject.workloadHours ? (
                   <span className="text-emerald-800 font-bold block sm:inline">
                     Atende à exigência da Rural (CH igual ou superior).
@@ -816,15 +816,15 @@ export default function HomePage() {
                   >
                     <div className="flex items-center gap-3.5">
                       {analysisResult.verdict === "APTO" ? (
-                        <CheckCircle2 className="w-9 h-9 sm:w-10 sm:h-10 text-emerald-700 shrink-0" />
+                        <CheckCircle2 className="w-10 h-10 sm:w-12 sm:h-12 text-emerald-700 shrink-0" />
                       ) : (
-                        <XCircle className="w-9 h-9 sm:w-10 sm:h-10 text-red-700 shrink-0" />
+                        <XCircle className="w-10 h-10 sm:w-12 sm:h-12 text-red-700 shrink-0" />
                       )}
                       <div>
                         <span className="text-[11px] font-black uppercase tracking-wider block text-slate-700">
                           Veredito Regulamentar da Análise
                         </span>
-                        <h4 className="text-lg sm:text-xl font-black uppercase tracking-tight">
+                        <h4 className="text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-tight">
                           {analysisResult.verdict === "APTO"
                             ? "APTO À DISPENSA"
                             : "INAPTO À DISPENSA"}
@@ -839,7 +839,7 @@ export default function HomePage() {
                           : "bg-red-200 text-red-950"
                       }`}
                     >
-                      {analysisResult.verdict === "APTO" ? "Deferível" : "Indeferível"}
+                      {analysisResult.verdict === "APTO" ? "Deferido" : "Indeferido"}
                     </span>
                   </div>
 
