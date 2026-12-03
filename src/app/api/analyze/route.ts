@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
         sourceCourse: externalSubject.sourceCourse,
         workloadHours: Number(externalSubject.workloadHours),
         syllabus: externalSubject.syllabus,
-        finalGrade: externalSubject.finalGrade ? Number(externalSubject.finalGrade) : null,
+        isApproved: externalSubject.isApproved !== false,
       }
     );
 

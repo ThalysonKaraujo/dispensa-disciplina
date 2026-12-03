@@ -7,7 +7,6 @@ import {
   AlertTriangle,
   Sparkles,
   ArrowRight,
-  Save,
   Check,
   FileText,
   X,
@@ -16,6 +15,7 @@ import {
 } from "lucide-react";
 import { SearchableSelect } from "@/components/SearchableSelect";
 import { InfoTooltip } from "@/components/InfoTooltip";
+import { generateAnalysisPdf } from "@/lib/pdf";
 
 interface InternalSubject {
   id: number;
@@ -69,7 +69,7 @@ export default function HomePage() {
     sourceInstitution: "",
     sourceCourse: "",
     workloadHours: "",
-    finalGrade: "",
+    isApproved: true,
     completionTerm: "2023.2",
     syllabus: "",
   });
@@ -79,18 +79,6 @@ export default function HomePage() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
-
-  // Dados do Estudante (para salvar)
-  const [studentData, setStudentData] = useState({
-    name: "",
-    cpf: "",
-    enrollmentNumber: "",
-    phone: "",
-    email: "",
-  });
-  const [isSaving, setIsSaving] = useState(false);
-  const [savedSuccess, setSavedSuccess] = useState(false);
-  const [savedRequestId, setSavedRequestId] = useState<number | null>(null);
 
   useEffect(() => {
     async function loadCourses() {
@@ -174,7 +162,7 @@ export default function HomePage() {
         sourceInstitution: "UFPE - Universidade Federal de Pernambuco",
         sourceCourse: "Ciência da Computação",
         workloadHours: "60",
-        finalGrade: "8.5",
+        isApproved: true,
         completionTerm: "2023.2",
         syllabus:
           "Conceitos fundamentais de algoritmos. Variáveis, operadores aritméticos e expressões lógicas. Estruturas condicionais e de repetição. Vetores e matrizes. Modularização e subprogramas: funções, procedimentos e passagem de parâmetros. Recursão e noções de complexidade de algoritmos.",
@@ -185,7 +173,7 @@ export default function HomePage() {
         sourceInstitution: "Faculdade Integrada do Recife",
         sourceCourse: "Sistemas para Internet",
         workloadHours: "45",
-        finalGrade: "9.0",
+        isApproved: true,
         completionTerm: "2024.1",
         syllabus:
           "Introdução à programação estruturada. Variáveis, expressões, operadores lógicos e estruturas condicionais. Laços de repetição (while, for). Modularização com funções e procedimentos. Estruturas de dados básicas e recursividade.",
@@ -196,7 +184,7 @@ export default function HomePage() {
         sourceInstitution: "UPE - Universidade de Pernambuco",
         sourceCourse: "Engenharia de Software",
         workloadHours: "60",
-        finalGrade: "5.5",
+        isApproved: false,
         completionTerm: "2023.2",
         syllabus:
           "Lógica de programação e construção de algoritmos. Tipos de dados, variáveis e operadores. Estruturas de controle de fluxo e repetição. Vetores e matrizes. Subprogramação: funções e procedimentos com passagem de parâmetros. Recursão.",
@@ -207,7 +195,7 @@ export default function HomePage() {
         sourceInstitution: "Faculdade Metropolitana",
         sourceCourse: "Administração",
         workloadHours: "60",
-        finalGrade: "9.5",
+        isApproved: true,
         completionTerm: "2023.1",
         syllabus:
           "Conceitos fundamentais de informática e sistemas operacionais. Navegação na internet e segurança básica para usuários. Processamento de texto e formatação de documentos no Microsoft Word. Elaboração de planilhas eletrônicas e fórmulas simples no Microsoft Excel. Apresentações corporativas com PowerPoint.",
@@ -222,7 +210,7 @@ export default function HomePage() {
       sourceInstitution: "",
       sourceCourse: "",
       workloadHours: "",
-      finalGrade: "",
+      isApproved: true,
       completionTerm: "2023.2",
       syllabus: "",
     });
@@ -243,7 +231,6 @@ export default function HomePage() {
     setAnalysisError(null);
     setIsAnalyzing(true);
     setAnalysisResult(null);
-    setSavedSuccess(false);
     setIsModalOpen(true);
 
     try {
@@ -255,7 +242,7 @@ export default function HomePage() {
           externalSubject: {
             ...externalSubject,
             workloadHours: Number(externalSubject.workloadHours),
-            finalGrade: externalSubject.finalGrade ? Number(externalSubject.finalGrade) : null,
+            isApproved: externalSubject.isApproved,
           },
         }),
       });
@@ -273,40 +260,26 @@ export default function HomePage() {
     }
   };
 
-  const handleSave = async () => {
-    if (!analysisResult || !currentSubject) return;
-
-    if (!studentData.name || !studentData.cpf) {
-      alert("Por favor, preencha ao menos seu Nome e CPF.");
-      return;
-    }
-
-    setIsSaving(true);
-    try {
-      const res = await fetch("/api/exemption/save", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          student: studentData,
-          internalCourseId: selectedCourseId,
-          internalSubjectId: currentSubject.id,
-          externalSubject,
-          analysis: analysisResult,
-        }),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setSavedSuccess(true);
-        setSavedRequestId(data.requestId);
-      } else {
-        alert(data.error || "Erro ao salvar simulação");
-      }
-    } catch (err: any) {
-      alert("Erro ao conectar com o servidor: " + err.message);
-    } finally {
-      setIsSaving(false);
-    }
+  const handleDownloadReportPdf = () => {
+    if (!analysisResult || !currentSubject || !currentCourse) return;
+    generateAnalysisPdf({
+      courseName: currentCourse.name,
+      courseCode: currentCourse.code,
+      ppcVersion: currentCourse.ppcVersion,
+      internalSubject: {
+        code: currentSubject.code,
+        name: currentSubject.name,
+        workloadHours: currentSubject.workloadHours,
+      },
+      externalSubject: {
+        name: externalSubject.name,
+        sourceInstitution: externalSubject.sourceInstitution,
+        sourceCourse: externalSubject.sourceCourse,
+        workloadHours: externalSubject.workloadHours,
+        isApproved: externalSubject.isApproved,
+      },
+      analysis: analysisResult,
+    });
   };
 
   return (
@@ -320,10 +293,10 @@ export default function HomePage() {
             <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-[#071E41] tracking-tight uppercase">
               Simulador de Dispensa de Disciplinas
             </h2>
-            <InfoTooltip title="Critérios para Aprovação da Dispensa" align="left">
+            <InfoTooltip title="Critérios para Solicitação de Dispensa" align="left">
               <div className="space-y-2 text-xs">
                 <p className="font-bold text-[#071E41]">
-                  Para deferimento da dispensa pela UFRPE, o pedido deve cumprir simultaneamente os 3 requisitos:
+                  Para que a solicitação esteja apta para pedir dispensa na UFRPE, é necessário cumprir os 3 requisitos:
                 </p>
                 <div className="space-y-1.5 pl-1">
                   <div className="flex items-start gap-1.5">
@@ -341,7 +314,7 @@ export default function HomePage() {
                   <div className="flex items-start gap-1.5">
                     <span className="font-bold text-[#1351B4] shrink-0">•</span>
                     <span>
-                      <strong className="text-[#071E41]">Nota Final:</strong> Nota final mínima de 7,0 na disciplina cursada.
+                      <strong className="text-[#071E41]">Situação na Disciplina:</strong> O estudante deve ter sido aprovado na disciplina cursada (independentemente da nota/média).
                     </span>
                   </div>
                 </div>
@@ -404,7 +377,7 @@ export default function HomePage() {
               <span className="w-2.5 h-2.5 bg-emerald-600" />
             </div>
             <span className="text-[11px] text-slate-600 font-semibold leading-tight">
-              UFPE • CH 60h • Nota 8.5
+              UFPE • CH 60h • Aprovado
             </span>
           </button>
 
@@ -429,7 +402,7 @@ export default function HomePage() {
             </span>
           </button>
 
-          {/* Exemplo 3: Inapto por Nota */}
+          {/* Exemplo 3: Inapto por Reprovação */}
           <button
             type="button"
             onClick={() => loadExample("nota_baixa")}
@@ -441,12 +414,12 @@ export default function HomePage() {
           >
             <div className="flex items-center justify-between w-full mb-1">
               <span className="text-xs sm:text-sm font-black text-[#071E41] uppercase tracking-wide">
-                Inapto por Nota
+                Inapto por Reprovação
               </span>
               <span className="w-2.5 h-2.5 bg-red-600" />
             </div>
             <span className="text-[11px] text-slate-600 font-semibold leading-tight">
-              Nota 5.5 &lt; 7.0 mínima
+              Disciplina Reprovada
             </span>
           </button>
 
@@ -648,18 +621,21 @@ export default function HomePage() {
 
               <div>
                 <label className="block text-xs sm:text-sm font-extrabold text-[#071E41] uppercase tracking-wide mb-1.5">
-                  Nota Final
+                  Situação na Disciplina *
                 </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  placeholder="Ex: 8.5"
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm border-2 border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-bold focus:outline-none focus:border-[#1351B4] focus:ring-1 focus:ring-[#1351B4]"
-                  value={externalSubject.finalGrade}
+                <select
+                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm border-2 border-slate-300 rounded-none text-[#071E41] bg-white font-bold focus:outline-none focus:border-[#1351B4] focus:ring-1 focus:ring-[#1351B4] cursor-pointer"
+                  value={externalSubject.isApproved ? "APROVADO" : "REPROVADO"}
                   onChange={(e) =>
-                    setExternalSubject({ ...externalSubject, finalGrade: e.target.value })
+                    setExternalSubject({
+                      ...externalSubject,
+                      isApproved: e.target.value === "APROVADO",
+                    })
                   }
-                />
+                >
+                  <option value="APROVADO">Aprovado</option>
+                  <option value="REPROVADO">Reprovado</option>
+                </select>
               </div>
             </div>
           </div>
@@ -708,20 +684,20 @@ export default function HomePage() {
                   </span>
                 ) : (
                   <span className="text-red-800 font-bold block sm:inline">
-                    CH insuficiente! A Rural indefere qualquer dispensa com CH menor.
+                    CH insuficiente! A solicitação fica inapta para pedir dispensa com CH menor.
                   </span>
                 )}
               </div>
             </div>
           )}
 
-          {/* Alerta de Nota Dinâmico */}
-          {externalSubject.finalGrade && Number(externalSubject.finalGrade) < 7.0 && (
+          {/* Alerta de Situação Dinâmico */}
+          {!externalSubject.isApproved && (
             <div className="p-4 border-l-4 border-red-600 bg-red-50 text-red-950 flex items-start sm:items-center gap-3">
               <AlertTriangle className="w-5 h-5 text-red-700 shrink-0 mt-0.5 sm:mt-0" />
               <div className="text-xs sm:text-sm leading-relaxed">
-                <strong className="uppercase">Nota de Aproveitamento:</strong> Você informou nota{" "}
-                <span className="font-black underline">{externalSubject.finalGrade}</span>. A UFRPE exige nota mínima de 7,0 para aprovação do pedido de dispensa.
+                <strong className="uppercase">Situação na Disciplina:</strong> Você informou que foi{" "}
+                <span className="font-black underline">Reprovado</span>. Para que a solicitação esteja apta para pedir dispensa na UFRPE, é obrigatório ter sido aprovado na disciplina cursada.
               </div>
             </div>
           )}
@@ -822,24 +798,24 @@ export default function HomePage() {
                       )}
                       <div>
                         <span className="text-[11px] font-black uppercase tracking-wider block text-slate-700">
-                          Veredito Regulamentar da Análise
+                          Resultado da Pré-Avaliação
                         </span>
-                        <h4 className="text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-tight">
+                        <h4 className="text-lg sm:text-xl md:text-2xl font-black uppercase tracking-tight">
                           {analysisResult.verdict === "APTO"
-                            ? "APTO À DISPENSA"
-                            : "INAPTO À DISPENSA"}
+                            ? "A solicitação está apta para a dispensa"
+                            : "A solicitação está inapta para pedir dispensa"}
                         </h4>
                       </div>
                     </div>
 
                     <span
-                      className={`text-xs px-3.5 py-1.5 font-black uppercase tracking-wider self-start sm:self-auto ${
+                      className={`text-xs px-3.5 py-1.5 font-black uppercase tracking-wider self-start sm:self-auto shrink-0 ${
                         analysisResult.verdict === "APTO"
                           ? "bg-emerald-200 text-emerald-950"
                           : "bg-red-200 text-red-950"
                       }`}
                     >
-                      {analysisResult.verdict === "APTO" ? "Deferido" : "Indeferido"}
+                      {analysisResult.verdict === "APTO" ? "Apto a pedir dispensa" : "Inapto a pedir dispensa"}
                     </span>
                   </div>
 
@@ -895,7 +871,7 @@ export default function HomePage() {
 
                     <div className="bg-[#F8F8F8] p-3 sm:p-4 border-2 border-slate-300 text-center space-y-1">
                       <span className="text-[10px] sm:text-xs uppercase font-black text-[#071E41] block truncate">
-                        Nota
+                        Situação
                       </span>
                       <span
                         className={`text-lg sm:text-2xl font-black block ${
@@ -913,7 +889,7 @@ export default function HomePage() {
                             : "bg-red-100 text-red-900"
                         }`}
                       >
-                        {analysisResult.passedGradeRequirement ? "≥ 7.0 (Aprovado)" : "< 7.0"}
+                        {analysisResult.passedGradeRequirement ? "Apto" : "Inapto"}
                       </span>
                     </div>
                   </div>
@@ -960,144 +936,80 @@ export default function HomePage() {
                   </div>
 
                   {/* Parecer Acadêmico Formal */}
-                  <div className="border-l-4 border-[#1351B4] bg-[#F8F8F8] p-4 border-y border-r border-slate-300 space-y-2">
-                    <span className="text-xs sm:text-sm font-black text-[#071E41] flex items-center gap-1.5 uppercase tracking-wide">
-                      <FileText className="w-4 h-4 text-[#1351B4] shrink-0" />
-                      Parecer Consolidado da Avaliação:
-                    </span>
+                  <div className="border-l-4 border-[#1351B4] bg-[#F8F8F8] p-4 border-y border-r border-slate-300 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-black text-[#071E41] flex items-center gap-1.5 uppercase tracking-wide">
+                        <FileText className="w-4 h-4 text-[#1351B4] shrink-0" />
+                        Parecer Consolidado da Avaliação:
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleDownloadReportPdf}
+                        className="px-3.5 py-2 bg-[#1351B4] hover:bg-[#071E41] text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shrink-0 cursor-pointer"
+                      >
+                        <Download className="w-4 h-4 stroke-[2.5]" />
+                        <span>Baixar Parecer em PDF</span>
+                      </button>
+                    </div>
                     <p className="text-xs sm:text-sm text-slate-800 leading-relaxed italic bg-white p-3.5 border border-slate-300 whitespace-pre-line">
                       &ldquo;{analysisResult.reasoning}&rdquo;
                     </p>
                   </div>
 
-                  {/* Oficializar Simulação */}
-                  <div className="p-4 sm:p-5 bg-[#F8F8F8] border-2 border-slate-300 space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-2 border-b border-slate-300">
-                      <h4 className="text-xs sm:text-sm font-black text-[#071E41] uppercase tracking-wide">
-                        Oficializar Simulação
-                      </h4>
-                      <span className="text-[11px] text-slate-500 font-semibold uppercase">
-                        Opcional para protocolo acadêmico
-                      </span>
-                    </div>
+                  {/* Documentos Oficiais para Download */}
+                  <div className="p-4 sm:p-5 bg-[#F8F8F8] border-2 border-slate-300 space-y-3">
+                    <span className="text-xs sm:text-sm font-black text-[#071E41] uppercase tracking-wide block pb-2 border-b border-slate-300">
+                      Documentos para Formalização do Pedido
+                    </span>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input
-                        type="text"
-                        placeholder="Nome Completo do Aluno *"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:border-[#1351B4] focus:outline-none"
-                        value={studentData.name}
-                        onChange={(e) =>
-                          setStudentData({ ...studentData, name: e.target.value })
-                        }
-                      />
-                      <input
-                        type="text"
-                        placeholder="CPF *"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:border-[#1351B4] focus:outline-none"
-                        value={studentData.cpf}
-                        onChange={(e) =>
-                          setStudentData({ ...studentData, cpf: e.target.value })
-                        }
-                      />
-                      <input
-                        type="text"
-                        placeholder="Matrícula UFRPE"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:border-[#1351B4] focus:outline-none"
-                        value={studentData.enrollmentNumber}
-                        onChange={(e) =>
-                          setStudentData({ ...studentData, enrollmentNumber: e.target.value })
-                        }
-                      />
-                      <input
-                        type="text"
-                        placeholder="Telefone de Contato"
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-none text-[#071E41] bg-white placeholder:text-slate-400 font-medium focus:border-[#1351B4] focus:outline-none"
-                        value={studentData.phone}
-                        onChange={(e) =>
-                          setStudentData({ ...studentData, phone: e.target.value })
-                        }
-                      />
-                    </div>
-
-                    {savedSuccess ? (
-                      <div className="p-3 bg-emerald-100 text-emerald-950 text-xs font-bold border border-emerald-400 flex items-center gap-2">
-                        <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
-                        <span>Requerimento registrado com sucesso! Protocolo #{savedRequestId}</span>
+                    {/* 1. Formulário de Dispensa UFRPE (PDF) */}
+                    <div className="p-3 bg-white border border-slate-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                      <div className="text-left">
+                        <span className="text-xs font-bold text-[#071E41] uppercase block">
+                          Formulário Oficial de Dispensa (UFRPE)
+                        </span>
+                        <span className="text-[11px] text-slate-600 block">
+                          Documento oficial para preenchimento e abertura de processo acadêmico na UFRPE.
+                        </span>
                       </div>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={isSaving}
-                        onClick={handleSave}
-                        className="w-full py-3 px-4 bg-[#071E41] hover:bg-[#041228] text-white text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer"
+                      <a
+                        href="/dispensa-de-disciplina-ufrpe.pdf"
+                        download="DISPENSA DE DISCIPLINA - UFRPE.pdf"
+                        className="px-3.5 py-2 bg-white hover:bg-[#e8f0fe] text-[#1351B4] border-2 border-[#1351B4] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shrink-0 cursor-pointer"
                       >
-                        {isSaving ? (
-                          <span>Salvando requerimento...</span>
-                        ) : (
-                          <>
-                            <Save className="w-4 h-4" />
-                            <span>Salvar Requerimento</span>
-                          </>
-                        )}
-                      </button>
-                    )}
+                        <Download className="w-4 h-4 stroke-[2.5]" />
+                        <span>Baixar PDF Oficial</span>
+                      </a>
+                    </div>
 
-                    {/* Documentos Oficiais para Download */}
-                    <div className="pt-3 border-t-2 border-slate-300 space-y-3">
-                      <span className="text-xs font-black text-[#071E41] uppercase tracking-wide block">
-                        Documentos para Formalização do Pedido
-                      </span>
-
-                      {/* 1. Formulário de Dispensa UFRPE (PDF) */}
-                      <div className="p-3 bg-white border border-slate-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                        <div className="text-left">
+                    {/* 2. Requerimento para Faculdade Anterior (DOC) */}
+                    <div className="p-3 bg-white border border-slate-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                      <div className="text-left">
+                        <div className="flex items-center gap-1.5">
                           <span className="text-xs font-bold text-[#071E41] uppercase block">
-                            Formulário Oficial de Dispensa (UFRPE)
+                            Solicitação à Faculdade Anterior (.DOC)
                           </span>
-                          <span className="text-[11px] text-slate-600 block">
-                            Documento oficial para preenchimento e abertura de processo acadêmico na UFRPE.
-                          </span>
+                          <InfoTooltip title="Requerimento para Faculdade de Origem (.doc)" align="left">
+                            <p className="text-slate-800 font-semibold mb-1">
+                              Documento para envio à sua faculdade anterior
+                            </p>
+                            <p className="text-slate-600 leading-relaxed">
+                              Modelo de requerimento formal editável para você encaminhar à sua faculdade ou universidade anterior, solicitando a emissão de histórico escolar autenticado e ementas carimbadas para instruir o processo de dispensa na UFRPE.
+                            </p>
+                          </InfoTooltip>
                         </div>
-                        <a
-                          href="/dispensa-de-disciplina-ufrpe.pdf"
-                          download="DISPENSA DE DISCIPLINA - UFRPE.pdf"
-                          className="px-3.5 py-2 bg-white hover:bg-[#e8f0fe] text-[#1351B4] border-2 border-[#1351B4] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shrink-0 cursor-pointer"
-                        >
-                          <Download className="w-4 h-4 stroke-[2.5]" />
-                          <span>Baixar PDF Oficial</span>
-                        </a>
+                        <span className="text-[11px] text-slate-600 block">
+                          Modelo editável para solicitar histórico e ementas carimbadas na instituição de origem.
+                        </span>
                       </div>
-
-                      {/* 2. Requerimento para Faculdade Anterior (DOC) */}
-                      <div className="p-3 bg-white border border-slate-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                        <div className="text-left">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-[#071E41] uppercase block">
-                              Solicitação à Faculdade Anterior (.DOC)
-                            </span>
-                            <InfoTooltip title="Requerimento para Faculdade de Origem (.doc)" align="left">
-                              <p className="text-slate-800 font-semibold mb-1">
-                                Documento para envio à sua faculdade anterior
-                              </p>
-                              <p className="text-slate-600 leading-relaxed">
-                                Modelo de requerimento formal editável para você encaminhar à sua faculdade ou universidade anterior, solicitando a emissão de histórico escolar autenticado e ementas carimbadas para instruir o processo de dispensa na UFRPE.
-                              </p>
-                            </InfoTooltip>
-                          </div>
-                          <span className="text-[11px] text-slate-600 block">
-                            Modelo editável para solicitar histórico e ementas carimbadas na instituição de origem.
-                          </span>
-                        </div>
-                        <a
-                          href="/solicitacao-aproveitamento-disciplina.doc"
-                          download="SOLICITACAO DE DOCUMENTOS - APROVEITAMENTO DE DISCIPLINA.doc"
-                          className="px-3.5 py-2 bg-white hover:bg-[#e8f0fe] text-[#1351B4] border-2 border-[#1351B4] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shrink-0 cursor-pointer"
-                        >
-                          <Download className="w-4 h-4 stroke-[2.5]" />
-                          <span>Baixar Modelo (.DOC)</span>
-                        </a>
-                      </div>
+                      <a
+                        href="/solicitacao-aproveitamento-disciplina.doc"
+                        download="SOLICITACAO DE DOCUMENTOS - APROVEITAMENTO DE DISCIPLINA.doc"
+                        className="px-3.5 py-2 bg-white hover:bg-[#e8f0fe] text-[#1351B4] border-2 border-[#1351B4] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition shrink-0 cursor-pointer"
+                      >
+                        <Download className="w-4 h-4 stroke-[2.5]" />
+                        <span>Baixar Modelo (.DOC)</span>
+                      </a>
                     </div>
                   </div>
                 </div>

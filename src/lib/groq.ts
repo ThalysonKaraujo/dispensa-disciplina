@@ -22,7 +22,7 @@ export interface ExternalSubjectData {
   sourceCourse?: string;
   workloadHours: number;
   syllabus: string;
-  finalGrade?: number | null;
+  isApproved?: boolean;
 }
 
 export interface ExemptionAnalysisResult {
@@ -51,20 +51,18 @@ export async function analyzeExemptionWithAI(
   );
   const passedWorkloadRequirement = external.workloadHours >= internal.workloadHours;
 
-  // 2. Validação objetiva da nota
-  const finalGrade =
-    external.finalGrade !== undefined && external.finalGrade !== null
-      ? Number(external.finalGrade)
-      : null;
-  const passedGradeRequirement = finalGrade === null || finalGrade >= 7.0;
+  // 2. Validação objetiva de aprovação na disciplina
+  const passedGradeRequirement = external.isApproved !== false;
 
   const prompt = `
-Você é o avaliador acadêmico oficial da Pró-Reitoria de Ensino de Graduação da UFRPE (Universidade Federal Rural de Pernambuco), responsável pela análise técnica de equivalência e dispensa de disciplinas.
+Você é o avaliador acadêmico de pré-análise da Pró-Reitoria de Ensino de Graduação da UFRPE (Universidade Federal Rural de Pernambuco), responsável por verificar se uma solicitação está apta para pedir dispensa de disciplinas.
 
 ### REGRAS NORMATIVAS DA UFRPE (ESTRITAS):
-1. Carga Horária OBRIGATÓRIA: Na UFRPE, a carga horária da disciplina externa DEVE SER IGUAL OU SUPERIOR (100% ou mais) à carga horária da disciplina da UFRPE. Se a carga horária externa for menor que a interna (mesmo que por poucas horas), a dispensa é AUTOMATICAMENTE INDEFERIDA/INAPTA por carga horária insuficiente, mesmo que a ementa seja 100% compatível.
+1. Carga Horária OBRIGATÓRIA: Na UFRPE, a carga horária da disciplina externa DEVE SER IGUAL OU SUPERIOR (100% ou mais) à carga horária da disciplina da UFRPE. Se a carga horária externa for menor que a interna (mesmo que por poucas horas), a solicitação está AUTOMATICAMENTE INAPTA para pedir dispensa por carga horária insuficiente, mesmo que a ementa seja 100% compatível.
 2. Ementa e Conteúdo Programático: A convergência temática entre as ementas deve ser de no mínimo 80% do conteúdo essencial da UFRPE.
-3. Nota mínima de aproveitamento: Deve ser igual ou superior a 7,0.
+3. Situação na Disciplina: O estudante deve ter sido APROVADO na disciplina cursada (independentemente da nota/média numérica). Se tiver sido reprovado, a solicitação está inapta para pedir dispensa.
+
+IMPORTANTE SOBRE A LINGUAGEM: Nunca afirme que a dispensa já está "deferida" ou "indeferida". Esta é uma pré-avaliação para informar se a solicitação está APTA ou INAPTA para pedir dispensa junto à UFRPE.
 
 ---
 
@@ -80,7 +78,7 @@ Você é o avaliador acadêmico oficial da Pró-Reitoria de Ensino de Graduaçã
 - Nome: ${external.name}
 - Instituição de Origem: ${external.sourceInstitution}
 - Carga Horária Cursada: ${external.workloadHours}h (${passedWorkloadRequirement ? "ATENDE: Carga horária igual ou superior" : "NÃO ATENDE: Carga horária inferior à exigida pela UFRPE"})
-- Nota Obtida: ${finalGrade !== null ? finalGrade : "Não informada (considerada suficiente)"}
+- Situação na Disciplina: ${passedGradeRequirement ? "Aprovado" : "Reprovado"}
 - Ementa da Disciplina Cursada:
 "${external.syllabus}"
 
@@ -90,7 +88,7 @@ Você é o avaliador acadêmico oficial da Pró-Reitoria de Ensino de Graduaçã
 1. Analise detalhadamente os tópicos cobertos pela ementa externa em relação à ementa da UFRPE.
 2. Identifique os tópicos que correspondem ("topicsMatched") e tópicos essenciais da UFRPE que não foram contemplados ("topicsMissing").
 3. Atribua um percentual semântico de convergência de ementa de 0 a 100 ("syllabusPercentage").
-4. Elabore um parecer acadêmico formal e construtivo em língua portuguesa justificando a decisão técnica ("reasoning"). Se a carga horária for inferior à exigida (${external.workloadHours}h < ${internal.workloadHours}h), deixe explícito no parecer que, segundo as normas da UFRPE, a carga horária cursada é insuficiente, constituindo impedimento legal para a dispensa.
+4. Elabore um parecer acadêmico formal e construtivo em língua portuguesa justificando se a solicitação está apta ou inapta para pedir dispensa ("reasoning"). Se a carga horária for inferior à exigida (${external.workloadHours}h < ${internal.workloadHours}h), deixe explícito no parecer que, segundo as normas da UFRPE, a carga horária cursada é insuficiente, tornando a solicitação inapta para o pedido de dispensa. Se o aluno foi reprovado, deixe explícito que a aprovação prévia na disciplina é obrigatória.
 
 Responda ESTRITAMENTE em formato JSON com o seguinte schema:
 {
